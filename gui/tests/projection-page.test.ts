@@ -12,6 +12,7 @@ class Node {
   title = ''
   style = {
     transform: '',
+    fontSize: '',
     properties: new Map<string, string>(),
     setProperty(name: string, value: string): void { this.properties.set(name, String(value)) }
   }
@@ -56,14 +57,14 @@ const SNAPSHOT = {
   ]
 }
 
-function start(): Page {
+function start(snapshot: unknown = SNAPSHOT): Page {
   const byId: Record<string, Node> = {}
   for (const id of ['wait', 'view', 'top', 'grid', 'm', 'legend', 'live', 'title', 'tip', 'round', 'round-label', 'round-time', 'fit', 'fullscreen']) byId[id] = new Node('div')
   byId.view.hidden = true
   byId.view.clientHeight = 1080
   byId.tip.hidden = true
   byId.round.hidden = true
-  let next: Answer = { status: 200, body: { state: 'allowed', version: 1, snapshot: SNAPSHOT } }
+  let next: Answer = { status: 200, body: { state: 'allowed', version: 1, snapshot } }
   const fetch = async (): Promise<unknown> => {
     const a = next
     if (a === 'network-error') throw new TypeError('Failed to fetch')
@@ -78,7 +79,7 @@ function start(): Page {
   runInNewContext(PAGE_JS, {
     document, fetch, AbortController, Date, Object,
     setTimeout, clearTimeout, setInterval,
-    getComputedStyle: () => ({ paddingTop: '16px', paddingBottom: '16px', rowGap: '10px' }),
+    getComputedStyle: () => ({ paddingTop: '16px', paddingBottom: '16px', rowGap: '10px', fontSize: '19px' }),
     window: { addEventListener: () => {}, innerWidth: 1920, innerHeight: 1080 }
   })
   return { byId, answer: (r) => { next = r } }
@@ -203,17 +204,75 @@ describe('projection page', () => {
     expect(lit(p, 'changed')).toEqual([])
   })
 
-  it('switches between height fitting and comfortable row spacing', async () => {
+  it('grows a small matrix to fill the screen and switches to comfortable rows', async () => {
     const p = start()
     await vi.advanceTimersByTimeAsync(0)
-    const rowHeight = () => p.byId.view.style.properties.get('--row-height')
-    expect(rowHeight()).toBe('42px')
+    const prop = (name: string) => p.byId.view.style.properties.get(name)
+    // Two checks in 1080 px: the largest scale, rows at 42 × 1.8.
+    expect(prop('--u')).toBe('1.8')
+    expect(prop('--row-height')).toBe('76px')
     p.byId.fit.fire('click')
     expect(p.byId.fit.attributes.get('aria-pressed')).toBe('false')
-    expect(rowHeight()).toBe('34px')
+    expect(p.byId.fit.title).toMatch(/^Filas cómodas/)
+    expect(prop('--u')).toBe('1')
+    expect(prop('--row-height')).toBe('34px')
     p.byId.fit.fire('click')
     expect(p.byId.fit.attributes.get('aria-pressed')).toBe('true')
-    expect(rowHeight()).toBe('42px')
+    expect(p.byId.fit.title).toMatch(/^Vista ajustada/)
+    expect(prop('--u')).toBe('1.8')
+    expect(prop('--row-height')).toBe('76px')
+  })
+
+  it('keeps a full matrix at scale 1 with rows that share the height', async () => {
+    const checks = Array.from({ length: 35 }, (_, i) => ({ description: 'Comprobación ' + i, weight: 1 }))
+    const students = SNAPSHOT.students.map((st) => ({ ...st, cells: checks.map(() => 'FAIL') }))
+    const p = start({ ...SNAPSHOT, checks, students })
+    await vi.advanceTimersByTimeAsync(0)
+    // 1080 − 3 × 30 measured − 32 padding − 20 gaps − 1 slack, over 35 rows.
+    expect(p.byId.view.style.properties.get('--u')).toBe('1')
+    expect(p.byId.view.style.properties.get('--row-height')).toBe('26px')
+  })
+
+  it('shrinks only the names and labels that do not fit, and lets the last resort wrap', async () => {
+    const p = start()
+    await vi.advanceTimersByTimeAsync(0)
+    const [ana, bruno] = p.byId.m.tHead!.children[0].children.slice(1).map((th) => th.children[0])
+    // Ana needs 6 px of width per px of font in an 89 px column; Bruno never fits.
+    Object.defineProperty(ana, 'scrollWidth', { get: () => parseFloat(ana.style.fontSize || '19') * 6 })
+    Object.defineProperty(ana, 'clientWidth', { value: 89 })
+    Object.defineProperty(bruno, 'scrollWidth', { value: 500 })
+    Object.defineProperty(bruno, 'clientWidth', { value: 89 })
+    const label = p.byId.m.tHead!.children[1].children[1].children[1]
+    expect(label.textContent).toBe('Provisional')
+    Object.defineProperty(label, 'scrollWidth', { get: () => parseFloat(label.style.fontSize || '19') * 6 })
+    Object.defineProperty(label, 'clientWidth', { value: 89 })
+    p.byId.fit.fire('click'); p.byId.fit.fire('click')
+    expect(p.byId.view.style.properties.get('--u')).toBe('1')
+    expect(label.style.fontSize).toBe('15px')
+    expect(label.className).toBe('l pending')
+    expect(ana.style.fontSize).toBe('15px') // 90 px: within the 1 px rounding allowance
+    expect(ana.className).toBe('')
+    expect(bruno.style.fontSize).toBe('12px')
+    expect(bruno.className).toBe('tight')
+    expect(PAGE_HTML).toMatch(/th\.name span\{[^}]*-webkit-line-clamp:2/)
+    expect(PAGE_HTML).not.toMatch(/th\.name span\{[^}]*overflow-wrap:anywhere/)
+    expect(PAGE_HTML).toMatch(/th\.name span\.tight\{-webkit-line-clamp:3;overflow-wrap:anywhere\}/)
+  })
+
+  it('keeps the weight outside the part of a check name that can be cut', async () => {
+    const p = start()
+    await vi.advanceTimersByTimeAsync(0)
+    const line = checkRows(p)[1].children[0].children[0]
+    expect(line.className).toBe('cn')
+    expect(line.children.map((n) => n.className + ':' + n.textContent)).toEqual(['d:Puerto abierto', 'w:×2'])
+    expect(PAGE_HTML).toMatch(/\.d\{[^}]*text-overflow:ellipsis/)
+    expect(PAGE_HTML).toMatch(/\.w\{flex:none;/)
+  })
+
+  it('shows the action of the fit control as its icon, like full screen', () => {
+    expect(PAGE_HTML).toContain('#fit[aria-pressed=true] .stretch,#fit[aria-pressed=false] .relax{display:none}')
+    expect(PAGE_HTML).toMatch(/<path class="relax"/)
+    expect(PAGE_HTML).toMatch(/<path class="stretch"/)
   })
 
   it('lights up the row and column of a cell and explains it in a tooltip', async () => {

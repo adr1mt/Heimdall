@@ -5696,6 +5696,30 @@
       ],
       "out_of_scope": ["Motor, cálculo de notas, datos proyectados, comunicación y otras vistas."],
       "tests": ["gui/tests/projection-page.test.ts", "Chromium con datos ficticios a 1920×1080", "npm test, typecheck"]
+    },
+    {
+      "id": "T241",
+      "title": "Corregir la legibilidad de la proyección remota tras la revisión de T240",
+      "phase": 9,
+      "status": "DONE",
+      "priority": "P1",
+      "depends_on": ["T240"],
+      "goal": "Que la proyección aproveche la pantalla con grupos pequeños y que ningún nombre, etiqueta de nota o peso se pierda al cortarse.",
+      "scope": [
+        "Escala única que agranda texto, iconos y filas cuando sobra espacio.",
+        "Nombres y etiquetas de nota que reducen su propia letra antes de cortarse.",
+        "Peso de la comprobación fuera del texto que se recorta.",
+        "Icono del ajuste de vista distinto en cada estado."
+      ],
+      "acceptance": [
+        "En Chromium a 1920×1080, 5 alumnos y 15 comprobaciones ocupan la pantalla sin desplazamiento, con la letra de las comprobaciones por encima de 30 px.",
+        "15 alumnos y 35 comprobaciones siguen cabiendo a 1920×1080 a escala 1.",
+        "«Anna Puig Vidal» y «Anna Puig Valls» se leen enteros con 15 alumnos; ningún nombre ni «Provisional» se parte dentro de una palabra si cabe a 12 px.",
+        "El «×2» sigue visible cuando el nombre de la comprobación se corta.",
+        "Al llegar resultados con la tabla desplazada, se conserva la posición."
+      ],
+      "out_of_scope": ["Motor, cálculo de notas, datos proyectados, comunicación y otras vistas."],
+      "tests": ["gui/tests/projection-page.test.ts", "Chromium con datos ficticios a 1920×1080, 1366×768, 1280×720 y 1024×768", "npm test, typecheck"]
     }
   ]
 }
