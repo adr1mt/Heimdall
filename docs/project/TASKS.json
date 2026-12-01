@@ -5674,6 +5674,28 @@
         "gui/tests/projection-page.test.ts",
         "npm test, typecheck"
       ]
+    },
+    {
+      "id": "T240",
+      "title": "Aligerar la interfaz de la proyección remota para el aula",
+      "phase": 9,
+      "status": "DONE",
+      "priority": "P1",
+      "depends_on": ["T237", "T239"],
+      "goal": "Que la matriz se lea con claridad y resulte visualmente tranquila al principio y al final del examen.",
+      "scope": [
+        "Cabecera clara, cuenta atrás con cifras tabulares y controles por icono.",
+        "Indicadores compactos, filas alternas y énfasis temporal en resultados que cambian.",
+        "Filas y columnas de tamaño independiente, nombres horizontales y notas fijas."
+      ],
+      "acceptance": [
+        "En Chromium a 1920×1080 caben 15 alumnos y 35 comprobaciones con nombres horizontales e iconos distinguibles.",
+        "La matriz conserva la cabecera de alumnos y notas al desplazarse, los detalles al pasar el puntero y el estado de conexión.",
+        "La mejor nota se indica en el encabezado si es común; las notas provisionales y sin finalizar conservan su indicación.",
+        "Los estados estacionarios son suaves, incluso con todos los resultados incorrectos; solo cambian de intensidad temporalmente al actualizarse."
+      ],
+      "out_of_scope": ["Motor, cálculo de notas, datos proyectados, comunicación y otras vistas."],
+      "tests": ["gui/tests/projection-page.test.ts", "Chromium con datos ficticios a 1920×1080", "npm test, typecheck"]
     }
   ]
 }
