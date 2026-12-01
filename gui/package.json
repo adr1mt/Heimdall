@@ -70,8 +70,8 @@
   },
   "overrides": {
     "@electron/asar": {
-      "glob": "14.0.3",
-      "minimatch": "11.0.4"
+      "glob": "14.0.7",
+      "minimatch": "11.0.10"
     },
     "monaco-editor": {
       "dompurify": "3.4.17"
