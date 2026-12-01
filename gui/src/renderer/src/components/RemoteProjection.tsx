@@ -6,7 +6,8 @@ import { useRun } from '@/stores/run'
 import { useResultsView } from '@/stores/results-view'
 import { useApp, useScale } from '@/stores/app'
 import { useBoundExam } from '@/lib/use-session-grade'
-import { projectionSnapshot } from '@/lib/remote-projection'
+import { projectionRound, projectionSnapshot } from '@/lib/remote-projection'
+import { useExamRecord } from '@/stores/exam-record'
 import type { ProjectionStatus } from '../../../shared/projection'
 
 /** Remote projection (ADR-0045): switch, approval and live feed. */
@@ -35,9 +36,19 @@ function Feed() {
   const hiddenIds = useResultsView((s) => s.hiddenIds)
   const scale = useScale()
   const projectName = useApp((s) => s.project?.name ?? null)
-  const snapshot = useMemo(
+  const matrix = useMemo(
     () => (on && artifact ? projectionSnapshot(artifact, saved, hiddenIds, scale, projectName) : null),
     [on, artifact, saved, hiddenIds, scale, projectName]
+  )
+  const exam = useApp((s) => s.exam)
+  const roundsDone = useApp((s) => s.examRounds.length)
+  const phase = useRun((s) => s.phase)
+  const recordState = useExamRecord((s) => s.saved?.record.state ?? null)
+  const round = projectionRound(exam, phase, roundsDone, recordState)
+  const roundKey = round ? `${round.state}:${round.pass}:${round.nextAt}` : ''
+  const snapshot = useMemo(
+    () => (matrix ? { ...matrix, round } : null),
+    [matrix, roundKey]
   )
   useEffect(() => { if (snapshot) window.heimdall.projectionPush(snapshot) }, [snapshot])
   return null

@@ -1,6 +1,8 @@
 import type { RunResult } from '../../../shared/artifact'
 import type { SavedExam } from '../../../shared/exam-record'
-import type { CellState, GradeTone, ProjectionSnapshot } from '../../../shared/projection'
+import type { CellState, GradeTone, ProjectionRound, ProjectionSnapshot } from '../../../shared/projection'
+import type { ExamMode } from './exam'
+import type { RunPhase } from './run-state'
 import { buildMatrix } from './matrix'
 import { exploreResults, filterRun, NO_FILTERS, scoreView } from './results'
 import { gradeAppearance } from './grade-appearance'
@@ -57,8 +59,27 @@ export function projectionSnapshot(
     title: mask(projectionTitle(artifact, saved, projectName)),
     max: String(scale.max),
     checks: matrix.rows.map((row) => ({ description: mask(projectedWording(row)), weight: row.weight })),
-    students
+    students,
+    round: null
   }
+}
+
+/**
+ * The round clock the classroom sees, from exam mode and the run in progress.
+ * `roundsDone` counts the rounds of this exam session already saved.
+ */
+export function projectionRound(
+  exam: ExamMode,
+  phase: RunPhase,
+  roundsDone: number,
+  recordState: string | null
+): ProjectionRound | null {
+  const inExam = exam.active || recordState === 'ACTIVE'
+  if (phase === 'starting' || phase === 'running') return { state: 'running', pass: inExam ? roundsDone + 1 : 0, nextAt: null }
+  if (exam.active && exam.nextAt !== null) return { state: 'waiting', pass: roundsDone, nextAt: exam.nextAt }
+  if (exam.active) return { state: 'running', pass: roundsDone + 1, nextAt: null }
+  if (recordState === 'PAUSED') return { state: 'paused', pass: roundsDone, nextAt: null }
+  return null
 }
 
 function projectionTitle(artifact: RunResult, saved: SavedExam | null, projectName: string | null): string {

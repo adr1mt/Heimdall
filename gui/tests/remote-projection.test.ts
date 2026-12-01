@@ -4,9 +4,10 @@ import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { validRun } from './fixtures/valid-run'
-import { projectionSnapshot } from '../src/renderer/src/lib/remote-projection'
+import { projectionRound, projectionSnapshot } from '../src/renderer/src/lib/remote-projection'
+import { EXAM_OFF, type ExamMode } from '../src/renderer/src/lib/exam'
 import { scaleOf } from '../src/renderer/src/lib/scale'
-import { cleanSnapshot, MAX_PENDING } from '../src/shared/projection'
+import { cleanSnapshot, MAX_PENDING, servedRound } from '../src/shared/projection'
 import { ProjectionServer } from '../src/main/projection'
 import type { RunResult } from '../src/shared/artifact'
 import type { SavedExam } from '../src/shared/exam-record'
@@ -88,6 +89,40 @@ describe('instantánea de la proyección remota', () => {
   })
 })
 
+describe('reloj de vuelta del modo examen', () => {
+  const on = (nextAt: number | null): ExamMode => ({ active: true, everyMinutes: 10, nextAt, passes: 2 })
+
+  it('esperando: lleva cuándo toca la próxima y cuántas vueltas van', () => {
+    expect(projectionRound(on(90_000), 'finished', 2, 'ACTIVE')).toEqual({ state: 'waiting', pass: 2, nextAt: 90_000 })
+  })
+  it('corrigiendo: numera la vuelta en curso', () => {
+    expect(projectionRound(on(null), 'running', 2, 'ACTIVE')).toEqual({ state: 'running', pass: 3, nextAt: null })
+    expect(projectionRound(on(null), 'finished', 2, 'ACTIVE')).toEqual({ state: 'running', pass: 3, nextAt: null })
+  })
+  it('una corrección suelta, fuera del modo examen, no lleva número', () => {
+    expect(projectionRound(EXAM_OFF, 'running', 0, null)).toEqual({ state: 'running', pass: 0, nextAt: null })
+  })
+  it('en pausa y fuera del modo examen', () => {
+    expect(projectionRound({ ...EXAM_OFF, pausedRemaining: 5000 }, 'finished', 4, 'PAUSED')).toEqual({ state: 'paused', pass: 4, nextAt: null })
+    expect(projectionRound(EXAM_OFF, 'finished', 4, 'FINALIZED')).toBeNull()
+    expect(projectionRound(EXAM_OFF, 'idle', 0, null)).toBeNull()
+  })
+  it('el proceso principal valida el reloj y descarta lo que no encaja', () => {
+    const base = { title: 't', max: '10', checks: [], students: [] }
+    expect(cleanSnapshot({ ...base, round: { state: 'waiting', pass: 2, nextAt: 5, extra: 'x' } })?.round).toEqual({ state: 'waiting', pass: 2, nextAt: 5 })
+    expect(cleanSnapshot({ ...base, round: { state: 'evil', pass: 1, nextAt: 5 } })?.round).toBeNull()
+    expect(cleanSnapshot({ ...base, round: { state: 'waiting', pass: 1, nextAt: 'mañana' } })?.round).toBeNull()
+    expect(cleanSnapshot({ ...base, round: { state: 'running', pass: -3, nextAt: 99 } })?.round).toEqual({ state: 'running', pass: 0, nextAt: null })
+    expect(cleanSnapshot(base)?.round).toBeNull()
+  })
+  it('al aula le llegan segundos restantes, nunca la hora del portátil', () => {
+    expect(servedRound({ state: 'waiting', pass: 1, nextAt: 100_500 }, 10_000)).toEqual({ state: 'waiting', pass: 1, left: 91 })
+    expect(servedRound({ state: 'waiting', pass: 1, nextAt: 1_000 }, 10_000)).toEqual({ state: 'waiting', pass: 1, left: 0 })
+    expect(servedRound({ state: 'paused', pass: 1, nextAt: null }, 10_000)).toEqual({ state: 'paused', pass: 1, left: null })
+    expect(servedRound(null, 0)).toBeNull()
+  })
+})
+
 interface Reply { status: number; body: string; cookie: string | null }
 
 function get(port: number, path: string, opts: { cookie?: string | null; host?: string; ip?: string } = {}): Promise<Reply> {
@@ -140,6 +175,21 @@ describe('servidor de proyección remota', () => {
     const b = await get(port, '/state', { ip: '127.0.0.2' })
     s.decide(s.status().requests[0].id, false, false)
     expect((await get(port, '/state', { cookie: b.cookie, ip: '127.0.0.2' })).status).toBe(403)
+  })
+
+  it('sirve el reloj como segundos restantes calculados al responder', async () => {
+    let now = 1_000_000
+    const s = new ProjectionServer(join(mkdtempSync(join(tmpdir(), 'proj-')), 'd.json'), () => {}, () => '127.0.0.1', 0, () => now)
+    server = s
+    const port = Number((await s.start()).url!.split(':').pop())
+    s.push({ ...projectionSnapshot(classRun(), null, [], scaleOf('10'), null), round: { state: 'waiting', pass: 2, nextAt: now + 300_000 } })
+    const a = await get(port, '/state')
+    s.decide(s.status().requests[0].id, true, false)
+    now += 60_000
+    const ok = await get(port, '/state', { cookie: a.cookie })
+    const round = JSON.parse(ok.body).snapshot.round
+    expect(round).toEqual({ state: 'waiting', pass: 2, left: 240 })
+    expect(ok.body).not.toContain(String(1_300_000))
   })
 
   it('limita las peticiones pendientes: una por IP y como mucho tres', async () => {

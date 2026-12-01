@@ -5643,6 +5643,37 @@
         "gui/tests/editor.test.ts",
         "make check, npm test, typecheck"
       ]
+    },
+    {
+      "id": "T239",
+      "title": "Reloj de próxima vuelta en la proyección remota",
+      "phase": 9,
+      "status": "DONE",
+      "priority": "P1",
+      "depends_on": [
+        "T237"
+      ],
+      "goal": "Que el aula vea cuánto falta para la próxima vuelta del modo examen y qué vuelta se está corrigiendo.",
+      "scope": [
+        "Estado de vuelta en la instantánea: esperando, corrigiendo o en pausa.",
+        "El portátil sirve segundos restantes, nunca su hora.",
+        "La página cuenta atrás con su propio reloj."
+      ],
+      "acceptance": [
+        "Esperando: «Próxima vuelta en mm:ss», con cuenta atrás cada segundo.",
+        "Corrigiendo: «Corrigiendo vuelta N…»; fuera del modo examen, «Corrigiendo…».",
+        "En pausa: «Examen en pausa»; sin modo examen, no se muestra nada.",
+        "La respuesta al aula no contiene la marca de tiempo del portátil.",
+        "El proceso principal descarta estados, números o tiempos inválidos."
+      ],
+      "out_of_scope": [
+        "Cambios en el motor o en el contrato motor ↔ GUI."
+      ],
+      "tests": [
+        "gui/tests/remote-projection.test.ts",
+        "gui/tests/projection-page.test.ts",
+        "npm test, typecheck"
+      ]
     }
   ]
 }

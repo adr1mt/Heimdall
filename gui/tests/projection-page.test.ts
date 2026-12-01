@@ -50,9 +50,10 @@ const SNAPSHOT = {
 
 function start(): Page {
   const byId: Record<string, Node> = {}
-  for (const id of ['wait', 'view', 'm', 'live', 'title', 'tip']) byId[id] = new Node('div')
+  for (const id of ['wait', 'view', 'm', 'live', 'title', 'tip', 'round']) byId[id] = new Node('div')
   byId.view.hidden = true
   byId.tip.hidden = true
+  byId.round.hidden = true
   let next: Answer = { status: 200, body: { state: 'allowed', version: 1, snapshot: SNAPSHOT } }
   const fetch = async (): Promise<unknown> => {
     const a = next
@@ -94,7 +95,39 @@ describe('projection page', () => {
     expect(PAGE_HTML.match(/<script[^>]*>/g)).toEqual(['<script src="/app.js">'])
   })
 
-  it('keeps a hidden slot for the round clock beside the live indicator', () => {
+  it('counts down to the next round on its own clock and names the round in progress', async () => {
+    const p = start()
+    p.answer({ status: 200, body: { state: 'allowed', version: 2, snapshot: { ...SNAPSHOT, round: { state: 'waiting', pass: 2, left: 272 } } } })
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(p.byId.round.hidden).toBe(false)
+    expect(p.byId.round.textContent).toBe('Próxima vuelta en 04:32')
+    p.answer({ status: 204 })
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(p.byId.round.textContent).toBe('Próxima vuelta en 04:22')
+    await vi.advanceTimersByTimeAsync(300_000)
+    expect(p.byId.round.textContent).toBe('Empieza la vuelta…')
+    p.answer({ status: 200, body: { state: 'allowed', version: 3, snapshot: { ...SNAPSHOT, round: { state: 'running', pass: 3, left: null } } } })
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(p.byId.round.textContent).toBe('Corrigiendo vuelta 3…')
+    p.answer({ status: 200, body: { state: 'allowed', version: 4, snapshot: { ...SNAPSHOT, round: { state: 'paused', pass: 3, left: null } } } })
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(p.byId.round.textContent).toBe('Examen en pausa')
+    p.answer({ status: 200, body: { state: 'allowed', version: 5, snapshot: { ...SNAPSHOT, round: null } } })
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(p.byId.round.hidden).toBe(true)
+  })
+
+  it('hides the round clock when the page stops showing the matrix', async () => {
+    const p = start()
+    p.answer({ status: 200, body: { state: 'allowed', version: 2, snapshot: { ...SNAPSHOT, round: { state: 'running', pass: 1, left: null } } } })
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(p.byId.round.hidden).toBe(false)
+    p.answer({ status: 403, body: { state: 'rejected' } })
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(p.byId.round.hidden).toBe(true)
+  })
+
+  it('keeps the round clock slot beside the live indicator', () => {
     expect(PAGE_HTML).toContain('<h1 id="title"></h1><span id="round" class="round" hidden></span><span id="live" class="live"></span>')
   })
 

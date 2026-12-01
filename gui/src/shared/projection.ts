@@ -30,6 +30,31 @@ export interface ProjectionSnapshot {
    */
   checks: { description: string; weight: number }[]
   students: ProjectionStudent[]
+  /** Exam mode's round clock; null outside exam mode. */
+  round: ProjectionRound | null
+}
+
+export type RoundState = 'waiting' | 'running' | 'paused'
+
+/**
+ * Exam mode as the laptop knows it. `nextAt` is the laptop's clock and never
+ * leaves it: the server turns it into seconds left (`ServedRound`) when it
+ * answers, so a classroom PC with a wrong clock still counts down right.
+ */
+export interface ProjectionRound {
+  state: RoundState
+  /** Round being corrected (running) or already done (waiting, paused); 0 when unknown. */
+  pass: number
+  /** When the next round is due, epoch ms on the laptop. Only while waiting. */
+  nextAt: number | null
+}
+
+/** What the classroom PC receives for the round clock. */
+export interface ServedRound {
+  state: RoundState
+  pass: number
+  /** Whole seconds until the next round at the moment of the answer. */
+  left: number | null
 }
 
 export interface ProjectionRequest {
@@ -61,6 +86,9 @@ const MAX_TEXT = 200
 const MAX_STUDENTS = 200
 const MAX_CHECKS = 300
 
+const ROUND_STATES = new Set<RoundState>(['waiting', 'running', 'paused'])
+const MAX_PASS = 10_000
+
 const CELLS = new Set<CellState>(['PASS', 'FAIL', 'UNEVALUATED', 'EMPTY'])
 const TONES = new Set<GradeTone>(['pass', 'fail', 'pending', 'neutral'])
 
@@ -89,5 +117,23 @@ export function cleanSnapshot(raw: unknown): ProjectionSnapshot | null {
       cells: checks.map((_, i) => (CELLS.has(cells[i] as CellState) ? (cells[i] as CellState) : 'EMPTY'))
     }
   })
-  return { title: text(r.title, 120), max: text(r.max, 8), checks, students }
+  return { title: text(r.title, 120), max: text(r.max, 8), checks, students, round: cleanRound(r.round) }
+}
+
+function cleanRound(raw: unknown): ProjectionRound | null {
+  if (!raw || typeof raw !== 'object') return null
+  const r = raw as Record<string, unknown>
+  if (!ROUND_STATES.has(r.state as RoundState)) return null
+  const state = r.state as RoundState
+  const pass = Number.isInteger(r.pass) && (r.pass as number) >= 0 && (r.pass as number) <= MAX_PASS ? (r.pass as number) : 0
+  const nextAt = state === 'waiting' && typeof r.nextAt === 'number' && Number.isFinite(r.nextAt) ? r.nextAt : null
+  if (state === 'waiting' && nextAt === null) return null
+  return { state, pass, nextAt }
+}
+
+/** The round clock as served at `now`: seconds left instead of a laptop timestamp. */
+export function servedRound(round: ProjectionRound | null, now: number): ServedRound | null {
+  if (!round) return null
+  const left = round.nextAt === null ? null : Math.max(0, Math.ceil((round.nextAt - now) / 1000))
+  return { state: round.state, pass: round.pass, left }
 }

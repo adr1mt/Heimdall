@@ -5,6 +5,7 @@ import { networkInterfaces } from 'node:os'
 import { dirname, join } from 'node:path'
 import {
   cleanSnapshot,
+  servedRound,
   MAX_PENDING,
   PENDING_MS,
   PROJECTION_PORT,
@@ -214,7 +215,8 @@ export class ProjectionServer {
       this.seen.set(token as string, this.now())
       const since = Number(new URL(req.url ?? '/', 'http://x').searchParams.get('v'))
       if (since === this.version) return this.send(res, 204, 'text/plain', '')
-      return this.json(res, 200, { state: 'allowed', version: this.version, snapshot: this.snapshot })
+      const snapshot = this.snapshot && { ...this.snapshot, round: servedRound(this.snapshot.round, this.now()) }
+      return this.json(res, 200, { state: 'allowed', version: this.version, snapshot })
     }
     const ticket = token ? this.tickets.get(token) : undefined
     if (ticket) return this.json(res, ticket.state === 'rejected' ? 403 : 202, { state: ticket.state })

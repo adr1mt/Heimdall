@@ -13,8 +13,8 @@
  * widened here into a cross with its own tooltip. The CSP allows no images, so
  * the brand is the name, not the logo.
  *
- * The header keeps a slot (#round, hidden for now) beside the live indicator
- * for the exam mode's round clock; a long title gives way to it.
+ * The header shows exam mode's round clock (#round) beside the live
+ * indicator; a long title gives way to it.
  */
 
 export const PAGE_HTML = `<!doctype html>
@@ -109,11 +109,25 @@ const wait = document.getElementById('wait')
 const view = document.getElementById('view')
 const table = document.getElementById('m')
 const live = document.getElementById('live')
+const roundEl = document.getElementById('round')
+let round = null, roundAt = 0
 const tip = document.getElementById('tip')
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e }
 function two(n) { return (n < 10 ? '0' : '') + n }
 function clock(t) { const d = new Date(t); return two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds()) }
-function waiting(key) { leave(); shown = false; failing = false; view.hidden = true; table.replaceChildren(); columns = []; wait.hidden = false; wait.textContent = TEXT[key] }
+function waiting(key) { leave(); shown = false; round = null; roundEl.hidden = true; failing = false; view.hidden = true; table.replaceChildren(); columns = []; wait.hidden = false; wait.textContent = TEXT[key] }
+function mmss(sec) { return two(Math.floor(sec / 60)) + ':' + two(sec % 60) }
+// The laptop sends seconds left, never its clock: the countdown runs on this
+// PC's own elapsed time since the answer arrived.
+function roundText() {
+  if (!round) return ''
+  if (round.state === 'running') return round.pass > 0 ? 'Corrigiendo vuelta ' + round.pass + '…' : 'Corrigiendo…'
+  if (round.state === 'paused') return 'Examen en pausa'
+  if (typeof round.left !== 'number') return ''
+  const left = Math.max(0, round.left - Math.floor((Date.now() - roundAt) / 1000))
+  return left > 0 ? 'Próxima vuelta en ' + mmss(left) : 'Empieza la vuelta…'
+}
+function showRound() { const t = shown ? roundText() : ''; roundEl.hidden = !t; roundEl.textContent = t }
 function status() {
   view.className = failing ? 'offline' : ''
   live.className = failing ? 'live lost' : 'live'
@@ -148,6 +162,7 @@ function show(anchor, name, check, state) {
 }
 function draw(s) {
   leave()
+  round = s.round || null; roundAt = Date.now()
   document.getElementById('title').textContent = s.title
   table.replaceChildren()
   columns = s.students.map(() => [])
@@ -182,7 +197,7 @@ function draw(s) {
   })
   table.append(body)
   shown = true; wait.hidden = true; view.hidden = false
-  status(); fit()
+  showRound(); status(); fit()
 }
 // Largest whole font size at which the page needs no scrolling, trying names
 // across and names upright; below MIN_PX it stays at MIN_PX and scrolls.
@@ -216,6 +231,6 @@ async function tick() {
   } catch { lost() } finally { clearTimeout(timer); setTimeout(tick, EVERY_MS) }
 }
 window.addEventListener('resize', () => { leave(); clearTimeout(fitTimer); fitTimer = setTimeout(fit, 100) })
-setInterval(() => { if (failing && Date.now() - lastOk > LOST_MS) { version = -1; waiting('off') } }, 1000)
+setInterval(() => { if (failing && Date.now() - lastOk > LOST_MS) { version = -1; waiting('off') } else if (shown) showRound() }, 1000)
 tick()
 })()`
