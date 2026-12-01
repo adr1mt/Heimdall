@@ -94,6 +94,10 @@ describe('projection page', () => {
     expect(PAGE_HTML.match(/<script[^>]*>/g)).toEqual(['<script src="/app.js">'])
   })
 
+  it('keeps a hidden slot for the round clock beside the live indicator', () => {
+    expect(PAGE_HTML).toContain('<h1 id="title"></h1><span id="round" class="round" hidden></span><span id="live" class="live"></span>')
+  })
+
   it('has a legend for every cell', () => {
     for (const text of ['OK</span>Correcto', '✕</span>Incorrecto', '?</span>Sin evaluar (problema técnico, no cuenta como fallo)', '·</span>Sin dato']) {
       expect(PAGE_HTML).toContain(text)
@@ -233,6 +237,7 @@ describe('projection page', () => {
       for (const bg of surfaces) expect(ratio(vars.get(tone)!, vars.get(bg)!), tone + ' on ' + bg).toBeGreaterThanOrEqual(4.5)
     }
     expect(ratio(vars.get('on-brand')!, vars.get('brand')!), 'brand').toBeGreaterThanOrEqual(4.5)
+    expect(ratio(vars.get('on-round')!, vars.get('round')!), 'round clock').toBeGreaterThanOrEqual(4.5)
     expect(ratio(vars.get('on-unev')!, vars.get('unev')!), 'lost connection').toBeGreaterThanOrEqual(4.5)
     // The hover ring is not text: 3:1 against the card is the bar for it.
     expect(ratio(vars.get('ring')!, vars.get('card')!), 'ring').toBeGreaterThanOrEqual(3)

@@ -12,6 +12,9 @@
  * palette, a bordered card, the OK / ✕ / ? chips and a row highlight on hover,
  * widened here into a cross with its own tooltip. The CSP allows no images, so
  * the brand is the name, not the logo.
+ *
+ * The header keeps a slot (#round, hidden for now) beside the live indicator
+ * for the exam mode's round clock; a long title gives way to it.
  */
 
 export const PAGE_HTML = `<!doctype html>
@@ -19,7 +22,7 @@ export const PAGE_HTML = `<!doctype html>
 <title>Heimdall · Proyección</title>
 <style>
 :root{color-scheme:light;font-family:Inter,system-ui,sans-serif;background:#f9fafb;color:#0f172a;
---bg:#f9fafb;--card:#ffffff;--ink:#0f172a;--soft:#4b5563;--border:#e5e7eb;--secondary:#f3f4f6;--stripe:#f8f9fb;--cross:#e8f0fe;--ring:#156af4;--brand:#0f172a;--on-brand:#e2e5ea;
+--bg:#f9fafb;--card:#ffffff;--ink:#0f172a;--soft:#4b5563;--border:#e5e7eb;--secondary:#f3f4f6;--stripe:#f8f9fb;--cross:#e8f0fe;--ring:#156af4;--brand:#0f172a;--on-brand:#e2e5ea;--round:#e8f0fe;--on-round:#1648b8;
 --pass:#12823b;--on-pass:#ffffff;--fail:#dc2828;--on-fail:#ffffff;--unev:#f59f0a;--on-unev:#0f172a;--empty:#eceef2;--on-empty:#4b5563;
 --tone-pass:#0d6d30;--tone-fail:#a91919;--tone-pending:#955104;--tone-neutral:#374151}
 html{overflow:auto;background:var(--bg)}
@@ -32,6 +35,7 @@ body{margin:0;-webkit-font-smoothing:antialiased}
 h1{font-size:1.3em;font-weight:700;letter-spacing:-.015em;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live{white-space:nowrap;font-size:.8em;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--border);padding:.2em .75em;border-radius:999px;transition:background-color .15s ease-out,color .15s ease-out}
 .live::before{content:'';display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--pass);margin-right:.45em;vertical-align:.02em;animation:beat 2s ease-in-out infinite}
+.round{white-space:nowrap;font-size:.8em;font-weight:700;font-variant-numeric:tabular-nums;color:var(--on-round);background:var(--round);border:1px solid var(--round);padding:.2em .75em;border-radius:999px}
 .live.lost{background:var(--unev);border-color:var(--unev);color:var(--on-unev)}
 .live.lost::before{background:var(--on-unev);animation:none}
 @keyframes beat{50%{opacity:.35}}
@@ -81,7 +85,7 @@ td{cursor:default}
 </style></head>
 <body><div id="wait">Conectando…</div>
 <div id="view" hidden>
-<header id="top"><span class="brand">Heimdall</span><h1 id="title"></h1><span id="live" class="live"></span></header>
+<header id="top"><span class="brand">Heimdall</span><h1 id="title"></h1><span id="round" class="round" hidden></span><span id="live" class="live"></span></header>
 <table id="m"></table>
 <footer id="legend"><span class="i"><span class="k PASS">OK</span>Correcto</span><span class="i"><span class="k FAIL">✕</span>Incorrecto</span><span class="i"><span class="k UNEVALUATED">?</span>Sin evaluar (problema técnico, no cuenta como fallo)</span><span class="i"><span class="k EMPTY">·</span>Sin dato (aún no hay resultado de esa comprobación)</span></footer>
 </div>
