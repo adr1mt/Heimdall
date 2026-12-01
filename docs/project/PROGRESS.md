@@ -3,7 +3,8 @@
 **Actualizado**: 2026-12-01 · **Fase**: 9 — Endurecimiento y publicación
 
 ## Última sesión
-**T236:** proyectar la matriz en el navegador de otro equipo de la wifi, con permiso del profesor y lista blanca de datos. [Decisión](../adr/0045-proyeccion-remota.md). Pruebas HTTP reales; sin probar aún en la app instalada ni en el aula.
+**T236:** proyectar la matriz en el navegador de otro equipo de la wifi, con permiso del profesor y lista blanca de datos. [Decisión](../adr/0045-proyeccion-remota.md). Probada en un PC real de la red; sin probar aún en la app instalada.
+**T237:** página de proyección para proyector: encaja en pantalla, colores sólidos, nota arriba, indicador en directo, aguanta cortes de 30 s, leyenda y título proyecto · clase.
 **T230:** exportación HTML local y ZIP individual importado en Moodle 4.5.16+. Paquetes locales verificados, pendientes de instalación. [Evidencia](../reviews/evidence/T230/RESULTADOS.md).
 **Aplicación genérica:** exámenes YAML con comandos o valores y aserciones. [Decisión](../adr/0044-examen-declarativo.md).
 **T228:** actualizaciones publicadas en 1.0.2. [Evidencia](../reviews/evidence/T228/RESULTADOS.md).
@@ -11,8 +12,7 @@
 El editor permite renombrar las que coinciden con claves del aula antes de corregir.
 Auditoría: 671 pruebas GUI correctas; guías de descarga y desarrollo identificadas.
 [Formato y decisión](../adr/0042-yaml-en-ingles.md). Compilado, pendiente de instalación.
-**T235:** zoom y ayuda desde el editor. [Evidencia](../reviews/evidence/T235/RESULTADOS.md).
-[Auditoría AutoCheck](../research/AUTOCHECK-2026-11-05.md).
+**T235:** zoom y ayuda desde el editor. [Evidencia](../reviews/evidence/T235/RESULTADOS.md). [Auditoría AutoCheck](../research/AUTOCHECK-2026-11-05.md).
 
 **T227 terminado:** controles de aula simplificados, ocultación compartida y
 preparación de otro examen con histórico conservado; pendiente de instalación.

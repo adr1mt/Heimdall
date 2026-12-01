@@ -5569,6 +5569,39 @@
         "gui/tests/remote-projection.test.ts",
         "npm test, typecheck"
       ]
+    },
+    {
+      "id": "T237",
+      "title": "Página de proyección remota legible en un proyector",
+      "phase": 9,
+      "status": "DONE",
+      "priority": "P1",
+      "depends_on": [
+        "T236"
+      ],
+      "goal": "Que el aula lea la matriz proyectada sin desplazarse y sepa si está en directo.",
+      "scope": [
+        "Ajuste automático al tamaño de la ventana, con nombres en vertical si hace falta.",
+        "Colores sólidos con contraste ≥ 4,5:1; ? en ámbar, nunca rojo.",
+        "Fila de nota bajo los nombres.",
+        "Indicador En directo con hora; corte breve atenuado, 30 s hasta apagado.",
+        "Leyenda y filas alternas.",
+        "Título: proyecto · clase, fichero como último recurso."
+      ],
+      "acceptance": [
+        "33 comprobaciones y 30 alumnos caben sin desplazamiento a 1920×1080 y 1280×720.",
+        "Un fallo de red de menos de 30 s no borra la tabla; uno más largo o un estado no permitido sí.",
+        "La página solo usa textContent y la CSP no cambia.",
+        "El título no añade campos a la instantánea y pasa por el enmascarado de máquinas."
+      ],
+      "out_of_scope": [
+        "Cambios en el servidor, el formato de la instantánea o ADR-0045."
+      ],
+      "tests": [
+        "gui/tests/projection-page.test.ts",
+        "gui/tests/remote-projection.test.ts",
+        "npm test, typecheck"
+      ]
     }
   ]
 }
