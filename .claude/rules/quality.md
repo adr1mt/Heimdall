@@ -37,18 +37,6 @@ Reglas duras:
   tarea nueva en `TASKS.json`.
 - No añadas dependencias sin necesidad clara (ver `architecture.md`).
 
-## Alcance de la sesión
-
-Un paquete de GUI o producto por sesión; una sola tarea por sesión en las
-áreas críticas. Las condiciones y la lista de áreas están en `CLAUDE.md`
-(«Seleccionar la tarea»).
-
-Los commits se separan cuando aíslan el cambio, y siempre en las áreas
-críticas. El repositorio queda en estado válido después de cada uno.
-
-Si una tarea crece: divídela en `TASKS.json`, implementa una parte coherente y
-deja el repositorio en estado válido.
-
 ## Errores
 
 - Ningún error silencioso. Un fallo del motor es `ENGINE_ERROR` con `detail`,

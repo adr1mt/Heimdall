@@ -44,20 +44,6 @@ Permitidas en el módulo Go: `golang.org/x/crypto/ssh`, un parser YAML
 
 ## Estructura del módulo
 
-```
-cmd/heimdall/      CLI
-internal/plan/   YAML, validación, resolución del PLAN
-internal/model/  tipos canónicos y funciones puras de nota
-internal/ssh/    sesión, exec, límites de salida, timeouts
-internal/engine/ worker pool, presupuesto por alumno, cancelación
-internal/assert/ aserciones
-internal/report/ escritura atómica del artefacto
-internal/events/ contrato nativo NDJSON hacia la GUI
-testdata/        exámenes e inventarios de prueba
-test/            scripts de aceptación e integración
-gui/             Heimdall GUI (Electron, TypeScript)
-```
-
 No se crean paquetes nuevos de primer nivel sin justificarlo en la tarea.
 
 `gui/` es un árbol Node independiente del módulo Go: `make check` no depende de
