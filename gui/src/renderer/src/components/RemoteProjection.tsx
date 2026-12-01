@@ -4,7 +4,7 @@ import { Cast, Copy } from 'lucide-react'
 import { Button, ConfirmDialog } from '@/components/ui'
 import { useRun } from '@/stores/run'
 import { useResultsView } from '@/stores/results-view'
-import { useScale } from '@/stores/app'
+import { useApp, useScale } from '@/stores/app'
 import { useBoundExam } from '@/lib/use-session-grade'
 import { projectionSnapshot } from '@/lib/remote-projection'
 import type { ProjectionStatus } from '../../../shared/projection'
@@ -34,9 +34,10 @@ function Feed() {
   const saved = useBoundExam()
   const hiddenIds = useResultsView((s) => s.hiddenIds)
   const scale = useScale()
+  const projectName = useApp((s) => s.project?.name ?? null)
   const snapshot = useMemo(
-    () => (on && artifact ? projectionSnapshot(artifact, saved, hiddenIds, scale) : null),
-    [on, artifact, saved, hiddenIds, scale]
+    () => (on && artifact ? projectionSnapshot(artifact, saved, hiddenIds, scale, projectName) : null),
+    [on, artifact, saved, hiddenIds, scale, projectName]
   )
   useEffect(() => { if (snapshot) window.heimdall.projectionPush(snapshot) }, [snapshot])
   return null

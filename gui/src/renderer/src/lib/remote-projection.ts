@@ -17,12 +17,18 @@ import type { Scale } from './scale'
  * students are left out, not hidden later. Check wording goes through the same
  * machine masking as the projector mode, because a teacher may have written
  * an address into it.
+ *
+ * The title is what the teacher sees on the laptop: the open project's name
+ * and, when this run is bound to a saved correction, the class it belongs to.
+ * The exam file's name is only the last resort, because it is almost always
+ * «examen». It goes through the same masking as everything else.
  */
 export function projectionSnapshot(
   artifact: RunResult,
   saved: SavedExam | null,
   hiddenIds: readonly string[],
-  scale: Scale
+  scale: Scale,
+  projectName: string | null
 ): ProjectionSnapshot {
   const literals = machineLiterals(artifact.students.flatMap((s) =>
     s.checks.flatMap((c) => [c.execution?.host, c.execution?.address, c.execution?.user])))
@@ -45,12 +51,17 @@ export function projectionSnapshot(
     }
   })
 
-  const file = artifact.exam.path.split(/[\\/]/).pop() ?? ''
   return {
-    title: mask(file.replace(/\.ya?ml$/i, '')),
+    title: mask(projectionTitle(artifact, saved, projectName)),
     max: String(scale.max),
     checks: matrix.rows.map((row) => ({ description: mask(row.description), weight: row.weight })),
     students
   }
 }
 
+function projectionTitle(artifact: RunResult, saved: SavedExam | null, projectName: string | null): string {
+  const file = (artifact.exam.path.split(/[\\/]/).pop() ?? '').replace(/\.ya?ml$/i, '')
+  const project = projectName?.trim() || file
+  const group = saved?.record.className.trim()
+  return group ? `${project} · ${group}` : project
+}

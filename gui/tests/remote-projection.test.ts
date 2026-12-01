@@ -9,6 +9,7 @@ import { scaleOf } from '../src/renderer/src/lib/scale'
 import { cleanSnapshot, MAX_PENDING } from '../src/shared/projection'
 import { ProjectionServer } from '../src/main/projection'
 import type { RunResult } from '../src/shared/artifact'
+import type { SavedExam } from '../src/shared/exam-record'
 
 function classRun(): RunResult {
   const run = validRun()
@@ -25,7 +26,7 @@ function classRun(): RunResult {
 
 describe('instantánea de la proyección remota', () => {
   it('solo lleva nombres, comprobaciones, estados y notas', () => {
-    const snap = projectionSnapshot(classRun(), null, [], scaleOf('10'))
+    const snap = projectionSnapshot(classRun(), null, [], scaleOf('10'), null)
     const text = JSON.stringify(snap)
     for (const leak of ['192.168', '10.0.0.9', 'alu1.aula', 'alumno', 'ssh', 'SALIDA-SECRETA', 'huella', '/home/profe'])
       expect(text).not.toContain(leak)
@@ -35,8 +36,27 @@ describe('instantánea de la proyección remota', () => {
     expect(snap.students[0].grade).not.toBe('')
   })
 
+  it('titula con el proyecto abierto y la clase de la corrección', () => {
+    const saved = { record: { className: '2n SMX A', rounds: [] }, session: null } as unknown as SavedExam
+    expect(projectionSnapshot(classRun(), saved, [], scaleOf('10'), 'DNS i DHCP').title).toBe('DNS i DHCP · 2n SMX A')
+  })
+
+  it('sin corrección guardada, el título es solo el proyecto', () => {
+    expect(projectionSnapshot(classRun(), null, [], scaleOf('10'), 'DNS i DHCP').title).toBe('DNS i DHCP')
+  })
+
+  it('sin proyecto ni clase, vuelve al nombre del fichero del examen', () => {
+    expect(projectionSnapshot(classRun(), null, [], scaleOf('10'), '  ').title).toBe('examen-redes')
+  })
+
+  it('enmascara las máquinas que aparezcan en el nombre del proyecto', () => {
+    const title = projectionSnapshot(classRun(), null, [], scaleOf('10'), 'Servidor 192.168.50.1 y alu2.aula').title
+    expect(title).not.toMatch(/192\.168|alu2\.aula/)
+    expect(title).toContain('Servidor')
+  })
+
   it('deja fuera a los alumnos ocultos', () => {
-    const snap = projectionSnapshot(classRun(), null, ['b'], scaleOf('10'))
+    const snap = projectionSnapshot(classRun(), null, ['b'], scaleOf('10'), null)
     expect(snap.students.map((s) => s.name)).toEqual(['Ana'])
     expect(JSON.stringify(snap)).not.toContain('Bea')
   })
@@ -75,7 +95,7 @@ describe('servidor de proyección remota', () => {
     const status = await s.start()
     expect(status.on).toBe(true)
     const port = Number(status.url!.split(':').pop())
-    s.push(projectionSnapshot(classRun(), null, [], scaleOf('10')))
+    s.push(projectionSnapshot(classRun(), null, [], scaleOf('10'), null))
     return { s, port, dir }
   }
 
@@ -136,7 +156,7 @@ describe('servidor de proyección remota', () => {
     expect(readFileSync(join(dir, 'devices.json'), 'utf-8')).not.toContain(token)
     await s.stop()
     const p2 = Number((await s.start()).url!.split(':').pop())
-    s.push(projectionSnapshot(classRun(), null, [], scaleOf('10')))
+    s.push(projectionSnapshot(classRun(), null, [], scaleOf('10'), null))
     expect((await get(p2, '/state', { cookie: a.cookie })).status).toBe(200)
     expect(s.status().requests).toHaveLength(0)
     s.forget(s.status().devices[0].id)
