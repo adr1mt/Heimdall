@@ -2,7 +2,7 @@
  * Remote projection (ADR-0045): what may leave the teacher's laptop.
  *
  * The snapshot is a whitelist. It carries the names, the checks, the academic
- * state of each cell and the grade on show, and nothing else: no address, host,
+ * state of each cell, the grade on show and generic display signals: no address, host,
  * user, command, output, technical cause or warning has a field to travel in.
  * The renderer builds it; the main process passes it through `cleanSnapshot`
  * again before serving it, so a mistake on one side cannot widen what is sent.
@@ -18,6 +18,7 @@ export interface ProjectionStudent {
   label: string
   tone: GradeTone
   cells: CellState[]
+  unavailable?: true
 }
 
 export interface ProjectionSnapshot {
@@ -30,11 +31,18 @@ export interface ProjectionSnapshot {
    */
   checks: { description: string; weight: number }[]
   students: ProjectionStudent[]
-  /** Exam mode's round clock; null outside exam mode. */
+  /** Round status; null when there is no state to show. */
   round: ProjectionRound | null
+  showGrades?: false
+  highlightChanges?: false
 }
 
 export type RoundState = 'waiting' | 'running' | 'paused'
+
+export interface ProjectionProgress {
+  done: number
+  total: number
+}
 
 /**
  * Exam mode as the laptop knows it. `nextAt` is the laptop's clock and never
@@ -47,6 +55,7 @@ export interface ProjectionRound {
   pass: number
   /** When the next round is due, epoch ms on the laptop. Only while waiting. */
   nextAt: number | null
+  progress?: ProjectionProgress
 }
 
 /** What the classroom PC receives for the round clock. */
@@ -55,6 +64,7 @@ export interface ServedRound {
   pass: number
   /** Whole seconds until the next round at the moment of the answer. */
   left: number | null
+  progress?: ProjectionProgress
 }
 
 export interface ProjectionRequest {
@@ -101,6 +111,7 @@ export function cleanSnapshot(raw: unknown): ProjectionSnapshot | null {
   if (!raw || typeof raw !== 'object') return null
   const r = raw as Record<string, unknown>
   if (!Array.isArray(r.checks) || !Array.isArray(r.students)) return null
+  const showGrades = r.showGrades !== false
   const checks = r.checks.slice(0, MAX_CHECKS).map((c) => {
     const check = (c ?? {}) as Record<string, unknown>
     const weight = typeof check.weight === 'number' && Number.isFinite(check.weight) ? check.weight : 1
@@ -111,13 +122,20 @@ export function cleanSnapshot(raw: unknown): ProjectionSnapshot | null {
     const cells = Array.isArray(student.cells) ? student.cells : []
     return {
       name: text(student.name, 80),
-      grade: text(student.grade, 12),
-      label: text(student.label, 40),
-      tone: TONES.has(student.tone as GradeTone) ? (student.tone as GradeTone) : 'neutral',
-      cells: checks.map((_, i) => (CELLS.has(cells[i] as CellState) ? (cells[i] as CellState) : 'EMPTY'))
+      grade: showGrades ? text(student.grade, 12) : '',
+      label: showGrades ? text(student.label, 40) : '',
+      tone: showGrades && TONES.has(student.tone as GradeTone) ? (student.tone as GradeTone) : 'neutral',
+      cells: checks.map((_, i) => (CELLS.has(cells[i] as CellState) ? (cells[i] as CellState) : 'EMPTY')),
+      ...(student.unavailable === true && checks.length > 0 && checks.every((_, i) => cells[i] === 'UNEVALUATED')
+        ? { unavailable: true as const }
+        : {})
     }
   })
-  return { title: text(r.title, 120), max: text(r.max, 8), checks, students, round: cleanRound(r.round) }
+  return {
+    title: text(r.title, 120), max: text(r.max, 8), checks, students, round: cleanRound(r.round),
+    ...(r.showGrades === false ? { showGrades: false } : {}),
+    ...(r.highlightChanges === false ? { highlightChanges: false } : {})
+  }
 }
 
 function cleanRound(raw: unknown): ProjectionRound | null {
@@ -128,12 +146,21 @@ function cleanRound(raw: unknown): ProjectionRound | null {
   const pass = Number.isInteger(r.pass) && (r.pass as number) >= 0 && (r.pass as number) <= MAX_PASS ? (r.pass as number) : 0
   const nextAt = state === 'waiting' && typeof r.nextAt === 'number' && Number.isFinite(r.nextAt) ? r.nextAt : null
   if (state === 'waiting' && nextAt === null) return null
-  return { state, pass, nextAt }
+  const progress = state === 'running' ? cleanProgress(r.progress) : undefined
+  return { state, pass, nextAt, ...(progress ? { progress } : {}) }
+}
+
+function cleanProgress(raw: unknown): ProjectionProgress | undefined {
+  if (!raw || typeof raw !== 'object') return undefined
+  const { done, total } = raw as Record<string, unknown>
+  if (typeof total !== 'number' || typeof done !== 'number' || !Number.isSafeInteger(total) ||
+      !Number.isSafeInteger(done) || total < 1 || done < 0 || done > total) return undefined
+  return { done, total }
 }
 
 /** The round clock as served at `now`: seconds left instead of a laptop timestamp. */
 export function servedRound(round: ProjectionRound | null, now: number): ServedRound | null {
   if (!round) return null
   const left = round.nextAt === null ? null : Math.max(0, Math.ceil((round.nextAt - now) / 1000))
-  return { state: round.state, pass: round.pass, left }
+  return { state: round.state, pass: round.pass, left, ...(round.progress ? { progress: round.progress } : {}) }
 }

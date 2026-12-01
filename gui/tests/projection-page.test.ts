@@ -19,6 +19,8 @@ class Node {
   clientHeight = 800
   scrollTop = 0
   scrollLeft = 0
+  value = ''
+  checked = false
   listeners: Record<string, (() => void)[]> = {}
   private text = ''
   constructor(readonly tag: string) {}
@@ -57,7 +59,9 @@ const SNAPSHOT = {
 
 function start(fullscreen: 'unsupported' | 'allowed' | 'rejected' = 'unsupported'): Page {
   const byId: Record<string, Node> = {}
-  for (const id of ['wait', 'view', 'matrix', 'm', 'live', 'title', 'tip', 'round', 'round-label', 'round-value', 'fullscreen', 'full-message']) byId[id] = new Node('div')
+  for (const id of ['wait', 'view', 'matrix', 'm', 'live', 'title', 'tip', 'round', 'round-label', 'round-value',
+    'round-progress', 'round-count', 'round-percent', 'round-bar', 'fullscreen', 'full-message', 'no-results',
+    'legend', 'provisional-key', 'display-size', 'display-width', 'display-fit', 'display-contrast']) byId[id] = new Node('div')
   byId.view.hidden = true
   byId.tip.hidden = true
   byId.round.hidden = true
@@ -156,6 +160,38 @@ describe('projection page', () => {
     expect(p.byId.round.hidden).toBe(true)
   })
 
+  it('shows real progress before results exist and removes it when the run finishes', async () => {
+    const p = start()
+    p.answer({ status: 200, body: { state: 'allowed', version: 2, snapshot: {
+      ...SNAPSHOT, students: [], checks: [], round: { state: 'running', pass: 1, progress: { done: 8, total: 15 } }
+    } } })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(p.byId.matrix.hidden).toBe(true)
+    expect(p.byId['no-results'].hidden).toBe(false)
+    expect(p.byId['round-count'].textContent).toBe('8 de 15 corregidos')
+    expect(p.byId['round-percent'].textContent).toBe('53 %')
+    p.answer({ status: 200, body: { state: 'allowed', version: 3, snapshot: {
+      ...SNAPSHOT, round: { state: 'waiting', pass: 1, left: 299 }
+    } } })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(p.byId['round-progress'].hidden).toBe(true)
+    expect(p.byId.matrix.hidden).toBe(false)
+  })
+
+  it('shows a single equipment notice and suppresses repeated question marks and hidden grades', async () => {
+    const p = start()
+    p.answer({ status: 200, body: { state: 'allowed', version: 2, snapshot: {
+      ...SNAPSHOT, showGrades: false, highlightChanges: false, students: [
+        { ...SNAPSHOT.students[0], cells: ['UNEVALUATED', 'UNEVALUATED'], unavailable: true }, SNAPSHOT.students[1]
+      ]
+    } } })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(p.byId.m.tHead.children).toHaveLength(1)
+    expect(lit(p, 'unavailable')).toEqual(['span:Equipo no disponible'])
+    expect(lit(p, 'no-equipment')).toEqual(['td:', 'td:'])
+    expect(lit(p, 'changed')).toEqual([])
+  })
+
   it('puts the round clock and fullscreen button in the header', () => {
     const header = PAGE_HTML.match(/<header[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? ''
     for (const id of ['title', 'live', 'round-label', 'round-value', 'fullscreen']) {
@@ -196,8 +232,8 @@ describe('projection page', () => {
     await vi.advanceTimersByTimeAsync(0)
     const [head, body] = p.byId.m.children
     expect(head.tag).toBe('thead')
-    expect(head.children.map((r) => r.children[0].textContent)).toEqual(['Comprobación', 'Nota sobre 10'])
-    expect(head.children[1].textContent).toContain('7,5Provisional')
+    expect(head.children.map((r) => r.children[0].textContent)).toEqual(['Comprobación', 'Nota sobre 10 · Provisional'])
+    expect(head.children[1].children[1].textContent).toBe('7,5')
     expect(head.children[1].textContent).toContain('—Sin nota final')
     expect(body.children).toHaveLength(2)
     expect(body.children[1].textContent).toBe('Puerto abierto×2?·')
@@ -211,14 +247,15 @@ describe('projection page', () => {
     p.answer({ status: 200, body: { state: 'allowed', version: 2, snapshot: { ...SNAPSHOT, students } } })
     await vi.advanceTimersByTimeAsync(2000)
     const gradeRow = () => p.byId.m.tHead.children[1].children
-    expect(gradeRow().map((cell) => cell.textContent)).toEqual(['Nota sobre 10Provisional', '7,5', '7,5'])
+    expect(gradeRow().map((cell) => cell.textContent)).toEqual(['Nota sobre 10 · Provisional', '7,5', '7,5'])
     p.answer({ status: 200, body: { state: 'allowed', version: 3, snapshot: {
       ...SNAPSHOT, students: [{ ...students[0], label: 'Aprobado', tone: 'pass' }, students[1]]
     } } })
     await vi.advanceTimersByTimeAsync(2000)
     expect(gradeRow()[1].children[1].className).toBe('sr')
     expect(gradeRow()[1].children[1].textContent).toBe('Aprobado')
-    expect(gradeRow()[2].textContent).toBe('7,5Provisional')
+    expect(gradeRow()[2].textContent).toBe('7,5*Provisional')
+    expect(p.byId['provisional-key'].hidden).toBe(false)
   })
 
   it('briefly highlights only changed results and preserves scroll on new data', async () => {
@@ -266,7 +303,7 @@ describe('projection page', () => {
     expect(parts(p)).toEqual(['Ana', 'Puerto abierto', '?Sin evaluar (problema técnico, no cuenta como fallo)'])
     expect(p.byId.tip.title).toBe('')
     expect(lit(p, 'hr')).toEqual(['tr:Puerto abierto×2?·'])
-    expect(lit(p, 'hc')).toEqual(['th:Ana', 'td:7,5Provisional', 'td:✓', 'td:?'])
+    expect(lit(p, 'hc')).toEqual(['th:Ana', 'td:7,5', 'td:✓', 'td:?'])
     expect(lit(p, 'on')).toEqual(['span:?'])
     // Right of the cell, centred on it, as a transform: no layout change.
     expect(p.byId.tip.style.transform).toBe('translate(150px,275px)')
@@ -366,8 +403,10 @@ describe('projection page', () => {
     expect(p.byId.wait.textContent).toBe('El profesor no ha permitido esta conexión.')
   })
 
-  it('keeps the cell colours at 4.5:1 or better', () => {
-    const vars = new Map([...PAGE_HTML.matchAll(/--([a-z-]+):(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]))
+  it.each([false, true])('keeps the cell colours at 4.5:1 or better (strong contrast: %s)', (strong) => {
+    const defaults = PAGE_HTML.match(/:root\{[^}]+\}/)?.[0] ?? ''
+    const overrides = strong ? PAGE_HTML.match(/#view\.strong\{[^}]+\}/)?.[0] ?? '' : ''
+    const vars = new Map([...(defaults + overrides).matchAll(/--([a-z-]+):(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]))
     const lum = (hex: string): number => [1, 3, 5]
       .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
       .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))

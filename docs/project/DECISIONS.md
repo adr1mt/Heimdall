@@ -27,6 +27,11 @@ evidencia. Nunca se edita un ADR aceptado en silencio.
 
 ## Bitácora
 
+### 2026-12-01 · T241: progreso y avisos en la proyección en red
+
+El visor recibe progreso agregado y un aviso de equipo sin detalles.
+Las notas ocultas se vacían antes de enviarlas. [ADR-0047](../adr/0047-progreso-y-avisos-de-proyeccion.md).
+
 ### 2026-12-01 · T240: legibilidad de la matriz en la PDI
 
 Se optimiza para hasta 15 alumnos y unas 30 comprobaciones. Si falta espacio,

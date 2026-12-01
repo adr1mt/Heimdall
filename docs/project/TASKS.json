@@ -5708,6 +5708,37 @@
         "gui/tests/remote-projection.test.ts",
         "Navegador con ejemplos ficticios de 6 y 15 alumnos"
       ]
+    },
+    {
+      "id": "T241",
+      "title": "Completar los controles y el seguimiento de la proyección en red",
+      "phase": 9,
+      "status": "DONE",
+      "priority": "P1",
+      "depends_on": [
+        "T240"
+      ],
+      "goal": "Que el aula vea el progreso real y las incidencias de equipo y pueda ajustar la proyección sin afectar las notas.",
+      "scope": [
+        "Progreso de alumnos con corrección terminada y aviso genérico de equipo no disponible.",
+        "Controles del profesor para compartir nota, reloj y resaltado y para mostrar notas máximas; controles de presentación en el visor.",
+        "Prueba de la app Electron y navegador local autorizado con corrección y alumnos ficticios, con capturas."
+      ],
+      "acceptance": [
+        "La primera corrección muestra progreso real; durante las siguientes el visor conserva la matriz anterior. Se cuentan alumnos visibles en el PLAN, sin excluidos.",
+        "Solo una caída de conexión que deja todas las comprobaciones sin evaluar activa el aviso de equipo. Una incidencia parcial sigue marcada en su celda.",
+        "Al ocultar notas o reloj se omite su contenido en la respuesta. Los ajustes del visor no cambian la información que comparte el profesor.",
+        "El visor ofrece tamaño, ancho de comprobaciones, ajuste automático y contraste, con los valores por defecto de T240.",
+        "Una corrección real en un perfil aislado pasa por la aprobación de un navegador y produce capturas de la proyección en red."
+      ],
+      "out_of_scope": [
+        "Identificadores anónimos, modificaciones al motor o acceso a la corrección activa."
+      ],
+      "tests": [
+        "gui/tests/remote-projection.test.ts",
+        "gui/tests/projection-page.test.ts",
+        "gui/scripts/projection-lab.ts"
+      ]
     }
   ]
 }

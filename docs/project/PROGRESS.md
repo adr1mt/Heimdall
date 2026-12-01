@@ -3,7 +3,7 @@
 **Actualizado**: 2026-12-01 · **Fase**: 9 — Endurecimiento y publicación
 
 ## Última sesión
-**T240:** la proyección para PDI mejora reloj, nombres, notas, contraste y pantalla completa. Hasta 15 alumnos y 30 comprobaciones verificados en navegador con datos ficticios. A 720p se desplaza la matriz con nombres y notas fijos. Compilado en una copia aislada, pendiente de prueba en la PDI. [Evidencia](../reviews/evidence/T240/RESULTADOS.md).
+**T240/T241:** proyección para PDI con reloj grande, pantalla completa, progreso real, aviso de equipo y controles de contenido y visualización. Probada en una copia de Electron con 15 alumnos ficticios, 30 comprobaciones y un navegador local autorizado. Pendiente de prueba en la PDI física. [Evidencia](../reviews/evidence/T241/RESULTADOS.md).
 **T238:** cada comprobación puede llevar un nombre corto (`label`, máx. 40 caracteres) que la proyección enseña en lugar de la descripción. [Decisión](../adr/0046-nombre-corto-de-comprobacion.md).
 **T236:** proyectar la matriz en el navegador de otro equipo de la wifi, con permiso del profesor y lista blanca de datos. [Decisión](../adr/0045-proyeccion-remota.md). Probada en un PC real de la red; sin probar aún en la app instalada.
 **T237:** página de proyección para proyector: encaja en pantalla, colores sólidos, nota arriba, indicador en directo, aguanta cortes de 30 s, leyenda y título proyecto · clase. Aspecto de Heimdall GUI con resaltado al pasar el ratón. **T239:** reloj de próxima vuelta del modo examen.

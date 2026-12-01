@@ -31,6 +31,7 @@ import { scoreView } from '@/lib/results'
 import { sessionCsv, sessionCsvName, sessionExportSummary, sessionGradeRows } from '@/lib/export'
 import { MoodleExportButton } from '@/components/MoodleExport'
 import { CorrectionClock } from '@/components/CorrectionClock'
+import { RemoteProjectionButton } from '@/components/RemoteProjection'
 import { FinishExamButton } from '@/components/ExamSession'
 import { useExamRecord } from '@/stores/exam-record'
 import { pauseExam, resumeExam } from '@/lib/exam-actions'
@@ -180,8 +181,9 @@ export default function CorrectView() {
             {groups.map(other => <option key={other.id} value={other.id}>{other.name}</option>)}
           </select>
         </label> : <Button size="sm" variant="outline" onClick={() => setView('classes')}>{t.correct.goToClasses}</Button>}
-        actions={
-          busy ? (
+        actions={<>
+          {examPath && group && <RemoteProjectionButton />}
+          {busy ? (
             <Button
               variant="destructive"
               size="sm"
@@ -196,8 +198,8 @@ export default function CorrectView() {
               <Play className="h-4 w-4" />
               {retry ? t.run.retryStart : run.phase === 'finished' ? t.run.again : t.run.start}
             </Button>
-          )
-        }
+          )}
+        </>}
       />
       <div className="correct-content min-h-0 flex-1 space-y-3 overflow-auto p-4">
         <div className="correct-context flex min-w-0 items-center gap-2 text-sm text-muted-foreground">

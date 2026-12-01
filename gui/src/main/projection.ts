@@ -96,7 +96,8 @@ export class ProjectionServer {
     private readonly notify: () => void,
     private readonly address: () => string | null = lanAddress,
     private readonly port = PROJECTION_PORT,
-    private readonly now: () => number = Date.now
+    private readonly now: () => number = Date.now,
+    private readonly bindAddress = '0.0.0.0'
   ) {
     this.devices = this.readDevices()
   }
@@ -128,7 +129,7 @@ export class ProjectionServer {
     try {
       await new Promise<void>((resolve, reject) => {
         server.once('error', reject)
-        server.listen(this.port, '0.0.0.0', () => resolve())
+        server.listen(this.port, this.bindAddress, () => resolve())
       })
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code
@@ -149,6 +150,8 @@ export class ProjectionServer {
     this.host = null
     this.tickets.clear()
     this.seen.clear()
+    this.snapshot = null
+    this.version++
     this.error = null
     if (server) {
       server.closeAllConnections()
@@ -158,6 +161,7 @@ export class ProjectionServer {
   }
 
   push(raw: unknown): void {
+    if (!this.server) return
     const snapshot = cleanSnapshot(raw)
     if (!snapshot) return
     this.snapshot = snapshot

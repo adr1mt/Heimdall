@@ -1,23 +1,38 @@
 import { useEffect, useMemo, useState } from 'react'
 import { create } from 'zustand'
+import { useShallow } from 'zustand/react/shallow'
 import { Cast, Copy } from 'lucide-react'
 import { Button, ConfirmDialog } from '@/components/ui'
 import { useRun } from '@/stores/run'
 import { useResultsView } from '@/stores/results-view'
 import { useApp, useScale } from '@/stores/app'
 import { useBoundExam } from '@/lib/use-session-grade'
-import { projectionRound, projectionSnapshot } from '@/lib/remote-projection'
+import { DEFAULT_PROJECTION_OPTIONS, projectionDisplay, projectionProgress, projectionRound, projectionSnapshot, type ProjectionOptions } from '@/lib/remote-projection'
 import { useExamRecord } from '@/stores/exam-record'
-import type { ProjectionStatus } from '../../../shared/projection'
+import type { ProjectionSnapshot, ProjectionStatus } from '../../../shared/projection'
 
 /** Remote projection (ADR-0045): switch, approval and live feed. */
 
 const OFF: ProjectionStatus = { on: false, url: null, error: null, requests: [], devices: [], viewers: 0 }
 
-const useProjection = create<{ status: ProjectionStatus; set: (s: ProjectionStatus) => void }>((set) => ({
+const useProjection = create<{
+  status: ProjectionStatus
+  options: ProjectionOptions
+  set: (s: ProjectionStatus) => void
+  setOption: (key: keyof ProjectionOptions, value: boolean) => void
+}>((set) => ({
   status: OFF,
-  set: (status) => set({ status })
+  options: DEFAULT_PROJECTION_OPTIONS,
+  set: (status) => set({ status }),
+  setOption: (key, value) => set(({ options }) => ({ options: { ...options, [key]: value } }))
 }))
+
+const OPTION_LABELS: Record<keyof ProjectionOptions, string> = {
+  showGrades: 'Mostrar calificaciones',
+  showClock: 'Mostrar reloj de próxima corrección',
+  highlightChanges: 'Resaltar cambios de resultados',
+  showPerfect: 'Mostrar alumnos con la nota máxima'
+}
 
 /** Mounted once at the root: keeps the status, sends the matrix, asks permission. */
 export function RemoteProjectionHost() {
@@ -31,26 +46,30 @@ export function RemoteProjectionHost() {
 
 function Feed() {
   const on = useProjection((s) => s.status.on)
+  const options = useProjection((s) => s.options)
   const artifact = useRun((s) => s.artifact)
   const saved = useBoundExam()
   const hiddenIds = useResultsView((s) => s.hiddenIds)
   const scale = useScale()
   const projectName = useApp((s) => s.project?.name ?? null)
   const matrix = useMemo(
-    () => (on && artifact ? projectionSnapshot(artifact, saved, hiddenIds, scale, projectName) : null),
-    [on, artifact, saved, hiddenIds, scale, projectName]
+    () => (on && artifact ? projectionSnapshot(artifact, saved, hiddenIds, scale, projectName, options) : null),
+    [on, artifact, saved, hiddenIds, scale, projectName, options]
   )
   const exam = useApp((s) => s.exam)
   const roundsDone = useApp((s) => s.examRounds.length)
   const phase = useRun((s) => s.phase)
   const recordState = useExamRecord((s) => s.saved?.record.state ?? null)
-  const round = projectionRound(exam, phase, roundsDone, recordState)
-  const roundKey = round ? `${round.state}:${round.pass}:${round.nextAt}` : ''
-  const snapshot = useMemo(
-    () => (matrix ? { ...matrix, round } : null),
-    [matrix, roundKey]
-  )
-  useEffect(() => { if (snapshot) window.heimdall.projectionPush(snapshot) }, [snapshot])
+  const progress = useRun(useShallow((s) => on && s.phase === 'running' ? projectionProgress(s.students, hiddenIds) : undefined))
+  useEffect(() => {
+    if (!on) return
+    const round = projectionRound(exam, phase, roundsDone, recordState, progress, options.showClock)
+    const base: ProjectionSnapshot = matrix ?? {
+      title: 'Corrección del aula', max: String(scale.max),
+      checks: [], students: [], round: null, ...projectionDisplay(options)
+    }
+    window.heimdall.projectionPush({ ...base, round })
+  }, [on, matrix, exam, phase, roundsDone, recordState, progress, scale.max, options])
   return null
 }
 
@@ -79,6 +98,8 @@ function RequestDialog() {
 export function RemoteProjectionButton() {
   const status = useProjection((s) => s.status)
   const set = useProjection((s) => s.set)
+  const options = useProjection((s) => s.options)
+  const setOption = useProjection((s) => s.setOption)
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const toggle = (): void => {
@@ -110,10 +131,19 @@ export function RemoteProjectionButton() {
               </Button>
             </div>
             <p className="text-sm text-muted-foreground">
-              Solo se envían nombres, comprobaciones, estados y notas. Equipos viendo ahora: {status.viewers}.
+              Equipos viendo ahora: {status.viewers}.
             </p>
           </div>
         )}
+        <fieldset className="mt-4 grid gap-2 text-sm">
+          <legend className="mb-2 font-medium">Contenido de la proyección</legend>
+          {(Object.keys(OPTION_LABELS) as (keyof ProjectionOptions)[]).map((key) => (
+            <label key={key} className="flex items-center gap-2">
+              <input type="checkbox" checked={options[key]} onChange={(e) => setOption(key, e.target.checked)} />
+              {OPTION_LABELS[key]}
+            </label>
+          ))}
+        </fieldset>
         {status.devices.length > 0 && (
           <div className="mt-4">
             <p className="text-sm font-medium">Equipos recordados</p>

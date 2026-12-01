@@ -4,7 +4,8 @@ import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { validRun } from './fixtures/valid-run'
-import { projectionRound, projectionSnapshot } from '../src/renderer/src/lib/remote-projection'
+import { DEFAULT_PROJECTION_OPTIONS, projectionProgress, projectionRound, projectionSnapshot } from '../src/renderer/src/lib/remote-projection'
+import type { StudentProgress } from '../src/renderer/src/lib/run-state'
 import { EXAM_OFF, type ExamMode } from '../src/renderer/src/lib/exam'
 import { scaleOf } from '../src/renderer/src/lib/scale'
 import { cleanSnapshot, MAX_PENDING, servedRound } from '../src/shared/projection'
@@ -87,6 +88,34 @@ describe('instantánea de la proyección remota', () => {
     expect(JSON.stringify(clean)).not.toMatch(/extra|ssh|1\.2\.3\.4|evil|host/)
     expect(clean?.students[0].cells).toEqual(['PASS'])
   })
+
+  it('solo resume a nivel de equipo si todas las comprobaciones quedaron sin conexión', () => {
+    const run = classRun()
+    const failed = { ...run.students[0].checks[0], status: 'UNEVALUATED', cause: 'CONNECT_FAILED', execution: null } as const
+    run.students[0].status = 'NOT_EVALUATED'
+    run.students[0].checks = [failed]
+    run.students[1].checks = [{ ...failed, cause: 'TIMEOUT' }]
+    const snap = projectionSnapshot(run, null, [], scaleOf('10'), null)
+    expect(snap.students.map(s => s.unavailable)).toEqual([true, undefined])
+    expect(JSON.stringify(cleanSnapshot(snap))).not.toMatch(/CONNECT_FAILED|TIMEOUT/)
+    const mixed = { ...snap.students[0], cells: ['PASS'] }
+    expect(cleanSnapshot({ ...snap, students: [mixed] })?.students[0].unavailable).toBeUndefined()
+    run.students[0].checks.push({ ...failed, check_id: 'p2', cause: 'NOT_RUN' })
+    expect(projectionSnapshot(run, null, [], scaleOf('10'), null).students[0].unavailable).toBeUndefined()
+  })
+
+  it('omite las notas ocultas también al sanear la respuesta y filtra máximos completos', () => {
+    const run = classRun()
+    run.students[1].score = { ...run.students[1].score, status: 'INCOMPLETE', final_score: null, provisional_score: 100 }
+    const regular = projectionSnapshot(run, null, [], scaleOf('100'), null)
+    const hidden = projectionSnapshot(run, null, [], scaleOf('100'), null,
+      { ...DEFAULT_PROJECTION_OPTIONS, showGrades: false, highlightChanges: false, showPerfect: false })
+    expect(hidden.students.map(s => s.name)).toEqual(['Bea'])
+    expect(hidden.students[0]).toMatchObject({ grade: '', label: '', tone: 'neutral' })
+    expect(hidden.highlightChanges).toBe(false)
+    expect(cleanSnapshot({ ...regular, showGrades: false })?.students.map(s => [s.grade, s.label, s.tone]))
+      .toEqual([['', '', 'neutral'], ['', '', 'neutral']])
+  })
 })
 
 describe('reloj de vuelta del modo examen', () => {
@@ -107,6 +136,16 @@ describe('reloj de vuelta del modo examen', () => {
     expect(projectionRound(EXAM_OFF, 'finished', 4, 'FINALIZED')).toBeNull()
     expect(projectionRound(EXAM_OFF, 'idle', 0, null)).toBeNull()
   })
+  it('cuenta alumnos terminados sin incluir excluidos ni ocultos y muestra progreso con el reloj oculto', () => {
+    const student = (studentId: string, status: StudentProgress['status'], excluded = false): StudentProgress =>
+      ({ studentId, name: studentId, status, excluded, done: 0, pass: 0, fail: 0, unevaluated: 0, score: null })
+    const progress = projectionProgress([
+      student('a', 'OK'), student('b', null), student('c', 'NOT_EVALUATED'), student('d', 'EXCLUDED', true), student('e', 'OK')
+    ], ['e'])
+    expect(progress).toEqual({ done: 2, total: 3 })
+    expect(projectionRound(on(90_000), 'finished', 2, 'ACTIVE', progress, false)).toBeNull()
+    expect(projectionRound(on(null), 'running', 2, 'ACTIVE', progress, false)).toMatchObject({ state: 'running', progress })
+  })
   it('el proceso principal valida el reloj y descarta lo que no encaja', () => {
     const base = { title: 't', max: '10', checks: [], students: [] }
     expect(cleanSnapshot({ ...base, round: { state: 'waiting', pass: 2, nextAt: 5, extra: 'x' } })?.round).toEqual({ state: 'waiting', pass: 2, nextAt: 5 })
@@ -120,6 +159,17 @@ describe('reloj de vuelta del modo examen', () => {
     expect(servedRound({ state: 'waiting', pass: 1, nextAt: 1_000 }, 10_000)).toEqual({ state: 'waiting', pass: 1, left: 0 })
     expect(servedRound({ state: 'paused', pass: 1, nextAt: null }, 10_000)).toEqual({ state: 'paused', pass: 1, left: null })
     expect(servedRound(null, 0)).toBeNull()
+  })
+  it('solo sirve progreso entero, coherente y en curso', () => {
+    const base = { title: 't', max: '10', checks: [], students: [] }
+    const running = { state: 'running', pass: 1, nextAt: 123 }
+    const snap = cleanSnapshot({ ...base, round: { ...running, progress: { done: 3, total: 8, name: 'Ficticio' } } })
+    expect(servedRound(snap!.round, 0)).toEqual({ state: 'running', pass: 1, left: null, progress: { done: 3, total: 8 } })
+    for (const progress of [{ done: 9, total: 8 }, { done: 0, total: 0 }, { done: -1, total: 8 }, { done: 1.5, total: 8 }]) {
+      expect(cleanSnapshot({ ...base, round: { ...running, progress } })?.round?.progress).toBeUndefined()
+    }
+    expect(cleanSnapshot({ ...base, round: { ...running, state: 'waiting', progress: { done: 1, total: 8 } } })?.round?.progress)
+      .toBeUndefined()
   })
 })
 

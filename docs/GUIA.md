@@ -175,6 +175,18 @@ pantalla se dice de qué vuelta sale su nota.
 El **modo proyector** quita la barra lateral, agranda la letra y tapa las
 direcciones de las máquinas, para enseñar el progreso en clase.
 
+Para usar otro equipo, abre **Proyectar** desde **Corregir** o **Resultados**.
+Activa la proyección, abre la dirección indicada en el navegador del aula y
+aprueba el equipo desde Heimdall. En ese mismo menú puedes ocultar las
+calificaciones o el reloj, desactivar el resaltado de cambios o retirar de
+la matriz a quienes ya tienen la nota máxima.
+
+El visor muestra cuántos alumnos han terminado de corregirse y marca
+**Equipo no disponible** cuando ninguna comprobación pudo conectar con ese
+equipo. Con **Ajustar vista** puedes cambiar el tamaño, el ancho de la columna
+de comprobaciones, el ajuste de filas y el contraste desde el navegador del
+aula. Estos ajustes se guardan en ese navegador.
+
 ## 6. Cuando algo falla
 
 | Lo que ves | Qué significa | Qué hacer |
