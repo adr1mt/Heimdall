@@ -233,6 +233,19 @@ describe('projection page', () => {
     expect(p.byId.view.style.properties.get('--row-height')).toBe('26px')
   })
 
+  it('tightens rows to 20 px only when that saves the matrix from scrolling', async () => {
+    const rowsFor = async (n: number): Promise<string | undefined> => {
+      const checks = Array.from({ length: n }, (_, i) => ({ description: 'Comprobación ' + i, weight: 1 }))
+      const students = SNAPSHOT.students.map((st) => ({ ...st, cells: checks.map(() => 'UNEVALUATED') }))
+      const p = start({ ...SNAPSHOT, checks, students })
+      await vi.advanceTimersByTimeAsync(0)
+      return p.byId.view.style.properties.get('--row-height')
+    }
+    // 937 px of room: 45 rows fit at 20 px; 50 would not fit even at 20 px.
+    expect(await rowsFor(45)).toBe('20px')
+    expect(await rowsFor(50)).toBe('22px')
+  })
+
   it('shrinks only the names and labels that do not fit, and lets the last resort wrap', async () => {
     const p = start()
     await vi.advanceTimersByTimeAsync(0)

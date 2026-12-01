@@ -139,7 +139,9 @@ const TEXT = {
 const EVERY_MS = 2000, TIMEOUT_MS = 5000, LOST_MS = 30000
 // Rows: 22 px at least, 42 px at most at scale 1. A scale above 1 needs
 // ROW_PER_SCALE px of row per unit, the room its largest glyph takes.
-const MIN_ROW = 22, MAX_ROW = 42, COMFORTABLE_ROW = 34, MAX_SCALE = 1.8, ROW_PER_SCALE = 30, MIN_TEXT_PX = 12
+// SNUG_ROW is the tightest row the 19 px glyph still fits: used only when it
+// saves the matrix from scrolling by a few pixels.
+const SNUG_ROW = 20, MIN_ROW = 22, MAX_ROW = 42, COMFORTABLE_ROW = 34, MAX_SCALE = 1.8, ROW_PER_SCALE = 30, MIN_TEXT_PX = 12
 let version = -1, shown = false, failing = false, lastOk = 0, fitTimer = 0
 let columns = [], names = [], labels = [], hover = null, previous = null, autoFit = true
 const wait = document.getElementById('wait')
@@ -290,7 +292,8 @@ function draw(s) {
 // Column widths come from the available width and student count in CSS.
 // Fitting picks the largest scale at which every name fits and every row
 // still has room for its glyph, then gives the rows the height left over.
-// A full class stays at scale 1 with rows of at least MIN_ROW, scrolling if
+// A full class stays at scale 1 with rows of at least MIN_ROW (SNUG_ROW if
+// that is all it takes to fit), scrolling if
 // it must; a small class grows to fill the projector.
 function spare() {
   const frame = getComputedStyle(view)
@@ -321,7 +324,8 @@ function fit() {
     while (clipped(n) && px > MIN_TEXT_PX) { px -= 1; n.style.fontSize = px + 'px' }
     n.classList.toggle('tight', clipped(n))
   }
-  const row = autoFit ? Math.max(MIN_ROW, Math.min(Math.round(MAX_ROW * u), spare())) : COMFORTABLE_ROW
+  const room = spare()
+  const row = !autoFit ? COMFORTABLE_ROW : room >= SNUG_ROW && room < MIN_ROW ? room : Math.max(MIN_ROW, Math.min(Math.round(MAX_ROW * u), room))
   view.style.setProperty('--row-height', row + 'px')
 }
 fitButton.addEventListener('click', () => {
