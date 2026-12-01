@@ -5674,6 +5674,40 @@
         "gui/tests/projection-page.test.ts",
         "npm test, typecheck"
       ]
+    },
+    {
+      "id": "T240",
+      "title": "Afinar la proyección remota para la PDI del aula",
+      "phase": 9,
+      "status": "DONE",
+      "priority": "P1",
+      "depends_on": [
+        "T237",
+        "T238",
+        "T239"
+      ],
+      "goal": "Leer nombres, notas, resultados y reloj desde la última fila en grupos de hasta 15 alumnos.",
+      "scope": [
+        "Cabecera con reloj grande y botón de pantalla completa cuando el navegador lo permite.",
+        "Ajustar ancho y altura por separado y conservar visibles nombres y notas al desplazar la matriz.",
+        "Indicadores más anchos, notas menos repetitivas y cambios de resultados visibles durante unos segundos.",
+        "Conservar el contraste de la matriz y congelar el reloj durante un corte breve."
+      ],
+      "acceptance": [
+        "6 y 15 alumnos con 30 comprobaciones mantienen los nombres horizontales y filas de al menos 28 px; si falta altura solo se desplaza la matriz y su encabezado queda fijo.",
+        "Se distinguen los cuatro estados por color y símbolo con contraste de texto de al menos 4,5:1.",
+        "Solo se resaltan las celdas y notas que cambian entre instantáneas de la misma matriz. Al iniciar o recuperar tras el borrado se muestra la tabla sin resaltes.",
+        "El corte breve muestra la hora del último contacto, congela la cuenta atrás y mantiene la matriz legible; pasado el límite o al perder el permiso se borra.",
+        "La pantalla completa se solicita desde la página y se informa si el navegador rechaza la petición."
+      ],
+      "out_of_scope": [
+        "Cambios en cálculo de notas, datos compartidos, permisos o protocolo de proyección."
+      ],
+      "tests": [
+        "gui/tests/projection-page.test.ts",
+        "gui/tests/remote-projection.test.ts",
+        "Navegador con ejemplos ficticios de 6 y 15 alumnos"
+      ]
     }
   ]
 }

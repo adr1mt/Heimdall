@@ -3,140 +3,170 @@
  * textContent only: names come from the class list and are never parsed as
  * markup.
  *
- * It is made for a projector: the whole matrix is scaled to fit the window,
- * the cells are solid colours a washed-out projector still shows, the grade
- * sits under the names, and a short network cut dims the table instead of
- * wiping it.
- *
- * It borrows the look of the results matrix in Heimdall GUI: the light theme
- * palette, a bordered card, the OK / ✕ / ? chips and a row highlight on hover,
- * widened here into a cross with its own tooltip. The CSP allows no images, so
- * the brand is the name, not the logo.
- *
- * The header shows exam mode's round clock (#round) beside the live
- * indicator; a long title gives way to it.
+ * The classroom display fills the viewport. The matrix scrolls at a readable
+ * minimum row height and keeps the names, grades and check labels in view.
  */
 
 export const PAGE_HTML = `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Heimdall · Proyección</title>
 <style>
-:root{color-scheme:light;font-family:Inter,system-ui,sans-serif;background:#f9fafb;color:#0f172a;
---bg:#f9fafb;--card:#ffffff;--ink:#0f172a;--soft:#4b5563;--border:#e5e7eb;--secondary:#f3f4f6;--stripe:#f8f9fb;--cross:#e8f0fe;--ring:#156af4;--brand:#0f172a;--on-brand:#e2e5ea;--round:#e8f0fe;--on-round:#1648b8;
+:root{color-scheme:light;font-family:system-ui,sans-serif;background:#f1f5f9;color:#0f172a;
+--bg:#f1f5f9;--card:#ffffff;--ink:#0f172a;--soft:#374151;--border:#cbd5e1;--secondary:#edf2f8;--stripe:#f4f7fa;--cross:#e2ecfc;--ring:#1653b6;--brand:#0f172a;--on-brand:#ffffff;--round:#e0eafe;--on-round:#163c8e;
 --pass:#12823b;--on-pass:#ffffff;--fail:#dc2828;--on-fail:#ffffff;--unev:#f59f0a;--on-unev:#0f172a;--empty:#eceef2;--on-empty:#4b5563;
 --tone-pass:#0d6d30;--tone-fail:#a91919;--tone-pending:#955104;--tone-neutral:#374151}
-html{overflow:auto;background:var(--bg)}
 [hidden]{display:none!important}
-body{margin:0;-webkit-font-smoothing:antialiased}
-#wait{font-size:max(26px,2.6vw);font-weight:600;color:var(--soft);text-align:center;margin-top:30vh;padding:0 5vw}
-#view{padding:.5em .8em .4em;box-sizing:border-box;display:flex;flex-direction:column;gap:.4em;width:max-content;min-width:100%}
-#top{display:flex;align-items:center;gap:.7em;contain:inline-size;position:sticky;left:.8em;max-width:calc(100vw - 1.6em);box-sizing:border-box}
-.brand{white-space:nowrap;font-size:.8em;font-weight:700;letter-spacing:-.01em;background:var(--brand);color:var(--on-brand);padding:.25em .7em;border-radius:.5em}
-h1{font-size:1.3em;font-weight:700;letter-spacing:-.015em;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.live{white-space:nowrap;font-size:.8em;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--border);padding:.2em .75em;border-radius:999px;transition:background-color .15s ease-out,color .15s ease-out}
-.live::before{content:'';display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--pass);margin-right:.45em;vertical-align:.02em;animation:beat 2s ease-in-out infinite}
-.round{white-space:nowrap;font-size:.8em;font-weight:700;font-variant-numeric:tabular-nums;color:var(--on-round);background:var(--round);border:1px solid var(--round);padding:.2em .75em;border-radius:999px}
-.live.lost{background:var(--unev);border-color:var(--unev);color:var(--on-unev)}
-.live.lost::before{background:var(--on-unev);animation:none}
-@keyframes beat{50%{opacity:.35}}
-#m{transition:opacity .2s ease-out}
-#view.offline #m{opacity:.35}
-#m{border-collapse:separate;border-spacing:0;line-height:1.2;width:100%;background:var(--card);border:1px solid var(--border);border-radius:.5rem}
-th,td{padding:.1em .2em;text-align:center;vertical-align:middle;border-bottom:1px solid var(--border);transition:background-color .12s ease-out}
-.check{position:sticky;left:0;text-align:left;max-width:42vw;padding:.1em .6em .1em .55em;border-right:1px solid var(--border);font-weight:500}
+*{box-sizing:border-box}
+body{margin:0}
+#wait{font-size:clamp(22px,3vw,42px);font-weight:700;color:var(--soft);text-align:center;margin:30vh 0 0;padding:0 5vw}
+#view{height:100vh;height:100dvh;padding:clamp(8px,.5vw,10px) clamp(8px,.65vw,12px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:5px}
+#top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px clamp(8px,1.3vw,25px);padding:6px clamp(12px,1.25vw,24px);background:var(--brand);color:var(--on-brand);border-radius:8px}
+.identity{min-width:0;line-height:1.15}
+.brand{font-size:clamp(12px,1.05vw,17px);font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(21px,2.1vw,40px);font-weight:800;line-height:1.07;letter-spacing:-.025em;margin:.12em 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live{font-size:clamp(13px,1.05vw,17px);font-weight:650;font-variant-numeric:tabular-nums}
+.live::before{content:'';display:inline-block;width:.58em;height:.58em;border-radius:50%;background:#56e39f;margin-right:.45em;vertical-align:.05em}
+.live.lost{color:#ffdc91}
+.live.lost::before{background:#ffbc46}
+.round{min-width:min(26vw,250px);background:var(--round);color:var(--on-round);padding:4px 16px 5px;border-radius:6px;line-height:1.15;text-align:center}
+.round[hidden]+button{grid-column:3}
+#round-label{display:block;font-size:clamp(12px,1.05vw,17px);font-weight:800;letter-spacing:.035em;text-transform:uppercase}
+#round-value{display:block;font-size:clamp(30px,3.5vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.round.inactive #round-value{font-size:clamp(21px,2.2vw,37px)}
+.round.soon,.offline .round{background:#ffdc91;color:var(--ink)}
+#fullscreen{background:transparent;color:inherit;font:inherit;font-size:clamp(13px,1vw,16px);font-weight:700;border:1px solid #94a3b8;border-radius:5px;padding:8px 12px;cursor:pointer}
+#fullscreen:hover{background:#27364a}
+#fullscreen:focus-visible,#matrix:focus-visible{outline:2px solid #4086ff;outline-offset:2px}
+#full-message{grid-column:1/-1;font-size:14px;color:#ffdc91;margin:0}
+#matrix{overflow:auto;border:1px solid var(--border);border-radius:6px;background:var(--card)}
+#m{--check-width:clamp(160px,21vw,390px);border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:calc(var(--check-width) + var(--students-min,0px));line-height:1.15}
+th,td{padding:2px 4px;text-align:center;vertical-align:middle;border-bottom:1px solid var(--border)}
+.check{position:sticky;left:0;text-align:left;width:var(--check-width);padding:2px 9px;border-right:1px solid var(--border);font-weight:720}
 tbody tr:nth-child(odd)>*{background:var(--card)}
 tbody tr:nth-child(even)>*{background:var(--stripe)}
 tbody tr:last-child>*{border-bottom:0}
-tbody tr:last-child>:first-child{border-bottom-left-radius:.5rem}
-tbody tr:last-child>:last-child{border-bottom-right-radius:.5rem}
+tbody th,tbody td{height:var(--row-height,28px)}
+tbody .check{padding-block:1px}
 thead{position:sticky;top:0;z-index:2}
-thead th{background:var(--card);font-weight:600}
-thead tr:first-child>:first-child{border-top-left-radius:.5rem}
-thead tr:first-child>:last-child{border-top-right-radius:.5rem}
-thead th.check{z-index:1;font-size:.72em;font-weight:500;color:var(--soft);vertical-align:bottom}
-th.name{vertical-align:bottom;padding:.3em .2em .25em;cursor:default}
-#m.vert th.name span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
-tr.grade>*{background:var(--secondary);border-bottom:2px solid var(--border);padding:.2em .2em .25em}
-tr.grade th.check{font-size:1em;font-weight:700;color:var(--ink);vertical-align:middle}
-.d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.w{color:var(--soft);font-weight:600;margin-left:.35em}
+thead th{background:var(--card)}
+thead th.check{z-index:1;font-size:clamp(13px,1.05vw,18px);color:var(--soft)}
+th.name{padding:3px 4px;font-size:clamp(16px,1.25vw,25px);font-weight:780;cursor:default}
+.name span,.d{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.name span{-webkit-line-clamp:2;overflow-wrap:anywhere}
+.wording{display:flex;align-items:baseline;font-size:clamp(15px,1.08vw,21px)}
+.d{-webkit-line-clamp:1;overflow-wrap:anywhere}
+tr.grade>*{background:var(--secondary);border-bottom:2px solid var(--border);padding-block:3px}
+.w{color:var(--soft);font-weight:600;margin-left:.35em;white-space:nowrap}
 td{cursor:default}
-.c{display:inline-flex;align-items:center;justify-content:center;min-width:2em;height:1.55em;margin:.05em 0;padding:0 .15em;box-sizing:border-box;border-radius:.3em;font-size:.82em;font-weight:700;letter-spacing:.01em;transition:box-shadow .12s ease-out,transform .12s ease-out}
-.c.on{box-shadow:0 0 0 .12em var(--card),0 0 0 .28em var(--ring);transform:scale(1.12)}
-.k{display:inline-flex;align-items:center;justify-content:center;min-width:2em;height:1.45em;padding:0 .2em;box-sizing:border-box;border-radius:.3em;font-weight:700;font-size:.9em;margin-right:.4em;vertical-align:middle}
+.c{display:flex;margin-inline:auto;align-items:center;justify-content:center;width:92%;max-width:9rem;height:calc(var(--row-height,28px) - 7px);max-height:2.25rem;border-radius:4px;font-size:clamp(19px,calc(var(--row-height,28px) - 7px),31px);font-weight:850;line-height:1;vertical-align:middle;transition:box-shadow .12s,transform .12s}
+.c.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ring);transform:scale(1.04)}
+.changed{outline:3px solid var(--ring);outline-offset:1px}
+.k{display:inline-flex;align-items:center;justify-content:center;min-width:1.65em;height:1.35em;border-radius:3px;font-weight:800;margin-right:.4em;vertical-align:middle}
 .PASS{background:var(--pass);color:var(--on-pass)}.FAIL{background:var(--fail);color:var(--on-fail)}
 .UNEVALUATED{background:var(--unev);color:var(--on-unev)}.EMPTY{background:var(--empty);color:var(--on-empty)}
 #m tr.hr>*,#m .hc{background:var(--cross)}
-#m tr.hr>.check{box-shadow:inset .2em 0 0 var(--ring)}
-#m th.name.hc{box-shadow:inset 0 -.2em 0 var(--ring)}
-.g{display:block;font-size:1.5em;font-weight:700;line-height:1.1;letter-spacing:-.02em}
-.l{display:block;font-size:.72em;font-weight:600;line-height:1.2}
-#m.vert .l{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;margin:.15em auto 0;font-size:.68em}
-#m.vert .g{font-size:1.3em}
+#m tr.hr>.check{box-shadow:inset 4px 0 0 var(--ring)}
+#m th.name.hc{box-shadow:inset 0 -4px 0 var(--ring)}
+.g{display:inline-block;padding:0 3px;border-radius:3px;font-size:clamp(23px,1.85vw,34px);font-variant-numeric:tabular-nums;font-weight:850;line-height:1;letter-spacing:-.03em}
+.l{display:block;font-size:clamp(10px,.8vw,15px);font-weight:680;line-height:1.15}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .pass{color:var(--tone-pass)}.fail{color:var(--tone-fail)}.pending{color:var(--tone-pending)}.neutral{color:var(--tone-neutral)}
-#legend{font-size:.78em;color:var(--soft);contain:inline-size;line-height:1.6;position:sticky;left:.8em;max-width:calc(100vw - 1.6em)}
-#legend .i{white-space:nowrap;margin-right:1.4em;display:inline-block}
+#legend{display:flex;flex-wrap:wrap;gap:4px clamp(12px,1.5vw,26px);font-size:clamp(13px,.95vw,17px);color:var(--soft);font-weight:650}
 #tip{position:fixed;left:0;top:0;z-index:5;pointer-events:none;max-width:min(30em,80vw);box-sizing:border-box;background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:.5rem;box-shadow:0 10px 30px rgba(15,23,42,.2);padding:.55em .8em .6em;font-size:clamp(15px,1.15vw,28px);line-height:1.35;opacity:0;transition:opacity .12s ease-out}
 #tip.on{opacity:1}
 #tip .tn{display:block;font-weight:700}
 #tip .tc{display:block;color:var(--soft);margin:.1em 0 .4em}
 #tip .ts{display:block;font-weight:600}
+@media (max-width:640px){#top{grid-template-columns:minmax(0,1fr) auto}.identity{grid-column:1/-1}#fullscreen,.round[hidden]+button{grid-column:2}.round{min-width:0}}
 @media (prefers-reduced-motion:reduce){*,::before{transition:none!important;animation:none!important}.c.on{transform:none}}
 </style></head>
 <body><div id="wait">Conectando…</div>
-<div id="view" hidden>
-<header id="top"><span class="brand">Heimdall</span><h1 id="title"></h1><span id="round" class="round" hidden></span><span id="live" class="live"></span></header>
-<table id="m"></table>
-<footer id="legend"><span class="i"><span class="k PASS">OK</span>Correcto</span><span class="i"><span class="k FAIL">✕</span>Incorrecto</span><span class="i"><span class="k UNEVALUATED">?</span>Sin evaluar (problema técnico, no cuenta como fallo)</span><span class="i"><span class="k EMPTY">·</span>Sin dato (aún no hay resultado de esa comprobación)</span></footer>
-</div>
+<main id="view" hidden>
+<header id="top">
+  <div class="identity"><div class="brand">Heimdall</div><h1 id="title"></h1><div id="live" class="live"></div></div>
+  <div id="round" class="round" hidden><span id="round-label"></span><strong id="round-value"></strong></div>
+  <button id="fullscreen" type="button" hidden>Pantalla completa</button>
+  <p id="full-message" role="status" hidden></p>
+</header>
+<div id="matrix" role="region" aria-label="Matriz de resultados" tabindex="0"><table id="m"></table></div>
+<footer id="legend"><span><span class="k PASS" aria-hidden="true">✓</span>Correcto</span><span><span class="k FAIL" aria-hidden="true">✕</span>Incorrecto</span><span><span class="k UNEVALUATED" aria-hidden="true">?</span>Sin evaluar (incidencia técnica)</span><span><span class="k EMPTY" aria-hidden="true">·</span>Sin dato</span></footer>
+</main>
 <div id="tip" role="tooltip" hidden></div>
 <script src="/app.js"></script></body></html>`
 
 export const PAGE_JS = `(() => {
-const SIGN = { PASS: 'OK', FAIL: '✕', UNEVALUATED: '?', EMPTY: '·' }
+const SIGN = { PASS: '✓', FAIL: '✕', UNEVALUATED: '?', EMPTY: '·' }
 const WORDS = { PASS: 'Correcto', FAIL: 'Incorrecto', UNEVALUATED: 'Sin evaluar (problema técnico, no cuenta como fallo)', EMPTY: 'Sin dato (aún no hay resultado)' }
 const TEXT = {
   pending: 'Esperando permiso del profesor…',
   rejected: 'El profesor no ha permitido esta conexión.',
   busy: 'Hay demasiadas peticiones pendientes. Inténtalo en un momento.',
   off: 'La proyección está apagada.',
+  disconnected: 'Sin conexión con el portátil. Reintentando…',
   empty: 'Todavía no hay resultados que mostrar.'
 }
-const EVERY_MS = 2000, TIMEOUT_MS = 5000, LOST_MS = 30000, MIN_PX = 12, MAX_PX = 72
-let version = -1, shown = false, failing = false, lastOk = 0, fitTimer = 0
+const EVERY_MS = 2000, TIMEOUT_MS = 5000, LOST_MS = 30000, CHANGE_MS = 2000
+const MIN_ROW = 28, MAX_ROW = 46, MIN_STUDENT = 64
+let version = -1, shown = false, failing = false, lastOk = 0, fitTimer = 0, changeTimer = 0
+let previous = null
 let columns = [], hover = null
 const wait = document.getElementById('wait')
 const view = document.getElementById('view')
+const matrix = document.getElementById('matrix')
 const table = document.getElementById('m')
 const live = document.getElementById('live')
 const roundEl = document.getElementById('round')
+const roundLabel = document.getElementById('round-label')
+const roundValue = document.getElementById('round-value')
+const fullscreen = document.getElementById('fullscreen')
+const fullMessage = document.getElementById('full-message')
 let round = null, roundAt = 0
 const tip = document.getElementById('tip')
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e }
 function two(n) { return (n < 10 ? '0' : '') + n }
 function clock(t) { const d = new Date(t); return two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds()) }
-function waiting(key) { leave(); shown = false; round = null; roundEl.hidden = true; failing = false; view.hidden = true; table.replaceChildren(); columns = []; wait.hidden = false; wait.textContent = TEXT[key] }
+function waiting(key) {
+  leave()
+  clearTimeout(changeTimer)
+  shown = false; previous = null; round = null; roundEl.hidden = true; failing = false
+  view.hidden = true; table.replaceChildren(); columns = []
+  matrix.scrollTop = 0; matrix.scrollLeft = 0
+  wait.hidden = false; wait.textContent = TEXT[key]
+}
 function mmss(sec) { return two(Math.floor(sec / 60)) + ':' + two(sec % 60) }
 // The laptop sends seconds left, never its clock: the countdown runs on this
 // PC's own elapsed time since the answer arrived.
-function roundText() {
-  if (!round) return ''
-  if (round.state === 'running') return round.pass > 0 ? 'Corrigiendo vuelta ' + round.pass + '…' : 'Corrigiendo…'
-  if (round.state === 'paused') return 'Examen en pausa'
-  if (typeof round.left !== 'number') return ''
-  const left = Math.max(0, round.left - Math.floor((Date.now() - roundAt) / 1000))
-  return left > 0 ? 'Próxima vuelta en ' + mmss(left) : 'Empieza la vuelta…'
+function showRound() {
+  roundEl.hidden = !shown || !round || (round.state === 'waiting' && typeof round.left !== 'number')
+  if (roundEl.hidden || failing) return
+  let label = '', value = '', left = 0
+  if (round.state === 'running') {
+    label = round.pass > 0 ? 'Vuelta ' + round.pass : 'Corrección manual'
+    value = 'Corrigiendo…'
+  } else if (round.state === 'paused') {
+    label = 'Modo examen'; value = 'En pausa'
+  } else {
+    left = Math.max(0, round.left - Math.floor((Date.now() - roundAt) / 1000))
+    label = left ? 'Próxima corrección' : 'Modo examen'
+    value = left ? mmss(left) : 'A punto de empezar'
+  }
+  roundEl.classList.toggle('inactive', left === 0)
+  roundEl.classList.toggle('soon', left > 0 && left <= 30)
+  if (roundLabel.textContent !== label) roundLabel.textContent = label
+  if (roundValue.textContent !== value) roundValue.textContent = value
 }
-function showRound() { const t = shown ? roundText() : ''; roundEl.hidden = !t; roundEl.textContent = t }
 function status() {
   view.className = failing ? 'offline' : ''
   live.className = failing ? 'live lost' : 'live'
-  live.textContent = failing ? 'Sin conexión con el portátil · reintentando' : 'En directo · actualizado ' + clock(lastOk)
+  live.textContent = failing ? 'Sin conexión · último contacto ' + clock(lastOk) : 'En directo · actualizado ' + clock(lastOk)
 }
-function contact() { lastOk = Date.now(); failing = false; if (shown) status() }
+function contact() {
+  lastOk = Date.now(); failing = false
+  if (shown) status()
+}
 function lost() {
   if (shown && Date.now() - lastOk <= LOST_MS) { failing = true; status(); return }
-  version = -1; waiting('off')
+  version = -1; waiting('disconnected')
 }
 // Hover: the row, the column and the chip under the pointer light up, and a
 // tooltip repeats the cell in words. Everything comes from the snapshot.
@@ -160,65 +190,125 @@ function show(anchor, name, check, state) {
   tip.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'
   tip.className = 'on'
 }
+function sameMatrix(before, after) {
+  return before && before.title === after.title && before.max === after.max &&
+    before.students.length === after.students.length && before.checks.length === after.checks.length &&
+    after.students.every((s, j) => s.name === before.students[j].name) &&
+    after.checks.every((c, i) => c.description === before.checks[i].description && c.weight === before.checks[i].weight)
+}
+// Identical display names or check labels can refer to distinct records. The
+// classroom only has display data, so it cannot attribute their changes.
+function duplicates(keys) {
+  const seen = new Set(), repeated = new Set()
+  for (const key of keys) {
+    if (seen.has(key)) repeated.add(key)
+    seen.add(key)
+  }
+  return repeated
+}
+function gradeDetails(label) {
+  return label === 'Aprobado' || label === 'Suspenso' ? '' : label
+}
 function draw(s) {
   leave()
+  clearTimeout(changeTimer)
   round = s.round || null; roundAt = Date.now()
-  document.getElementById('title').textContent = s.title
+  const title = document.getElementById('title')
+  title.textContent = s.title; title.title = s.title
+  const before = sameMatrix(previous, s) ? previous : null
+  const checkKeys = s.checks.map((c) => JSON.stringify([c.description, c.weight]))
+  const ambiguousChecks = duplicates(checkKeys)
+  const ambiguousNames = duplicates(s.students.map((st) => st.name))
+  const changed = []
+  const highlight = (node) => { node.classList.toggle('changed', true); changed.push(node) }
+  const { scrollTop, scrollLeft } = matrix
   table.replaceChildren()
+  table.style.setProperty('--students-min', (s.students.length * MIN_STUDENT) + 'px')
   columns = s.students.map(() => [])
   const head = el('thead'); const names = el('tr')
-  names.append(el('th', 'check', 'Comprobación'))
+  const checkHeader = el('th', 'check', 'Comprobación')
+  checkHeader.scope = 'col'; names.append(checkHeader)
   s.students.forEach((st, j) => {
-    const th = el('th', 'name'); th.append(el('span', '', st.name)); names.append(th); columns[j].push(th)
+    const th = el('th', 'name')
+    th.scope = 'col'; th.title = st.name
+    th.append(el('span', '', st.name)); names.append(th); columns[j].push(th)
     th.addEventListener('mouseenter', () => enter({ row: null, col: j, chip: null }))
     th.addEventListener('mouseleave', leave)
   })
-  const grades = el('tr', 'grade'); grades.append(el('th', 'check', 'Nota sobre ' + s.max))
+  const grades = el('tr', 'grade')
+  const gradeHeader = el('th', 'check', 'Nota sobre ' + s.max)
+  gradeHeader.scope = 'row'; grades.append(gradeHeader)
+  const commonLabel = gradeDetails(s.students[0]?.label || '')
+  const sharedLabel = commonLabel && s.students.every((st) => st.label === commonLabel) ? commonLabel : ''
+  if (sharedLabel) gradeHeader.append(el('span', 'l', sharedLabel))
   s.students.forEach((st, j) => {
-    const th = el('th'); th.append(el('span', 'g ' + st.tone, st.grade || '—')); th.append(el('span', 'l ' + st.tone, st.label)); grades.append(th); columns[j].push(th)
+    const td = el('td')
+    const grade = el('span', 'g ' + st.tone, st.grade || '—')
+    const old = before && before.students[j]
+    if (old && !ambiguousNames.has(st.name) && (old.grade !== st.grade || old.tone !== st.tone || old.label !== st.label)) highlight(grade)
+    td.title = st.label
+    td.append(grade)
+    if (st.label && st.label !== sharedLabel) {
+      td.append(el('span', gradeDetails(st.label) ? 'l ' + st.tone : 'sr', st.label))
+    }
+    grades.append(td); columns[j].push(td)
   })
   head.append(names, grades); table.append(head)
   const body = el('tbody')
   s.checks.forEach((c, i) => {
-    const tr = el('tr'); const td = el('td', 'check')
+    const tr = el('tr'); const th = el('th', 'check')
     const text = c.description
-    const d = el('span', 'd', text)
-    if (c.weight !== 1) d.append(el('span', 'w', '×' + c.weight))
-    td.append(d); tr.append(td)
-    td.addEventListener('mouseenter', () => enter({ row: tr, col: -1, chip: null }))
-    td.addEventListener('mouseleave', leave)
+    th.scope = 'row'; th.title = text
+    const wording = el('span', 'wording')
+    wording.append(el('span', 'd', text))
+    if (c.weight !== 1) wording.append(el('span', 'w', '×' + c.weight))
+    th.append(wording); tr.append(th)
+    th.addEventListener('mouseenter', () => enter({ row: tr, col: -1, chip: null }))
+    th.addEventListener('mouseleave', leave)
     s.students.forEach((st, j) => {
       const state = st.cells[i]
-      const cell = el('td'); const chip = el('span', 'c ' + state, SIGN[state]); cell.append(chip); tr.append(cell); columns[j].push(cell)
+      const cell = el('td'); const chip = el('span', 'c ' + state, SIGN[state])
+      cell.setAttribute('aria-label', WORDS[state])
+      if (before && !ambiguousNames.has(st.name) && !ambiguousChecks.has(checkKeys[i]) && before.students[j].cells[i] !== state) highlight(chip)
+      cell.append(chip); tr.append(cell); columns[j].push(cell)
       cell.addEventListener('mouseenter', () => { enter({ row: tr, col: j, chip }); show(cell, st.name, text, state) })
       cell.addEventListener('mouseleave', leave)
     })
     body.append(tr)
   })
   table.append(body)
+  previous = s
+  if (changed.length) changeTimer = setTimeout(() => {
+    for (const node of changed) node.classList.toggle('changed', false)
+  }, CHANGE_MS)
   shown = true; wait.hidden = true; view.hidden = false
   showRound(); status(); fit()
+  matrix.scrollTop = scrollTop; matrix.scrollLeft = scrollLeft
 }
-// Largest whole font size at which the page needs no scrolling, trying names
-// across and names upright; below MIN_PX it stays at MIN_PX and scrolls.
-function overflow() { const r = document.documentElement; return Math.max(0, r.scrollWidth - r.clientWidth) + Math.max(0, r.scrollHeight - r.clientHeight) }
 function fit() {
   if (!shown) return
-  const tries = []
-  for (const vert of [false, true]) {
-    table.className = vert ? 'vert' : ''
-    view.style.fontSize = MIN_PX + 'px'
-    const spill = overflow()
-    let lo = spill > 0 ? 0 : MIN_PX, hi = MAX_PX
-    while (lo && lo < hi) { const mid = Math.ceil((lo + hi) / 2); view.style.fontSize = mid + 'px'; if (overflow() > 0) hi = mid - 1; else lo = mid }
-    tries.push({ vert, px: lo, spill })
-  }
-  const [across, upright] = tries
-  let pick = across
-  if (!across.px && !upright.px) pick = upright.spill < across.spill ? upright : across
-  else if (upright.px > across.px * 1.2) pick = upright
-  table.className = pick.vert ? 'vert' : ''
-  view.style.fontSize = (pick.px || MIN_PX) + 'px'
+  const available = matrix.clientHeight - table.tHead.offsetHeight
+  const height = Math.floor(available / Math.max(1, previous.checks.length))
+  table.style.setProperty('--row-height', Math.max(MIN_ROW, Math.min(MAX_ROW, height)) + 'px')
+}
+function updateFullscreen() {
+  fullscreen.textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa'
+  fullMessage.hidden = true
+  leave(); fit()
+}
+if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+  fullscreen.hidden = false
+  fullscreen.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    } catch {
+      fullMessage.textContent = 'El navegador no ha permitido cambiar la pantalla completa.'
+      fullMessage.hidden = false
+      fit()
+    }
+  })
+  document.addEventListener('fullscreenchange', updateFullscreen)
 }
 async function tick() {
   const abort = new AbortController(); const timer = setTimeout(() => abort.abort(), TIMEOUT_MS)
@@ -230,7 +320,11 @@ async function tick() {
     else { version = -1; waiting(Object.hasOwn(TEXT, b.state) ? b.state : 'pending') }
   } catch { lost() } finally { clearTimeout(timer); setTimeout(tick, EVERY_MS) }
 }
+matrix.addEventListener('scroll', leave)
 window.addEventListener('resize', () => { leave(); clearTimeout(fitTimer); fitTimer = setTimeout(fit, 100) })
-setInterval(() => { if (failing && Date.now() - lastOk > LOST_MS) { version = -1; waiting('off') } else if (shown) showRound() }, 1000)
+setInterval(() => {
+  if (failing && Date.now() - lastOk > LOST_MS) { version = -1; waiting('disconnected') }
+  else if (shown) showRound()
+}, 1000)
 tick()
 })()`

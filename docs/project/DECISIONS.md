@@ -27,6 +27,12 @@ evidencia. Nunca se edita un ADR aceptado en silencio.
 
 ## Bitácora
 
+### 2026-12-01 · T240: legibilidad de la matriz en la PDI
+
+Se optimiza para hasta 15 alumnos y unas 30 comprobaciones. Si falta espacio,
+la matriz se desplaza con los encabezados fijos y las filas conservan una
+altura mínima de 28 px. Se priorizan nombres horizontales.
+
 ### 2026-09-21 · T067: un sobre de secretos vacío es una respuesta válida
 
 Un aula cuyas máquinas no piden ninguna contraseña mandaba

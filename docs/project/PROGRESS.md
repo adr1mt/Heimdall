@@ -3,6 +3,7 @@
 **Actualizado**: 2026-12-01 · **Fase**: 9 — Endurecimiento y publicación
 
 ## Última sesión
+**T240:** la proyección para PDI mejora reloj, nombres, notas, contraste y pantalla completa. Hasta 15 alumnos y 30 comprobaciones verificados en navegador con datos ficticios. A 720p se desplaza la matriz con nombres y notas fijos. Compilado en una copia aislada, pendiente de prueba en la PDI. [Evidencia](../reviews/evidence/T240/RESULTADOS.md).
 **T238:** cada comprobación puede llevar un nombre corto (`label`, máx. 40 caracteres) que la proyección enseña en lugar de la descripción. [Decisión](../adr/0046-nombre-corto-de-comprobacion.md).
 **T236:** proyectar la matriz en el navegador de otro equipo de la wifi, con permiso del profesor y lista blanca de datos. [Decisión](../adr/0045-proyeccion-remota.md). Probada en un PC real de la red; sin probar aún en la app instalada.
 **T237:** página de proyección para proyector: encaja en pantalla, colores sólidos, nota arriba, indicador en directo, aguanta cortes de 30 s, leyenda y título proyecto · clase. Aspecto de Heimdall GUI con resaltado al pasar el ratón. **T239:** reloj de próxima vuelta del modo examen.
@@ -11,8 +12,7 @@
 **T228:** actualizaciones publicadas en 1.0.2. [Evidencia](../reviews/evidence/T228/RESULTADOS.md).
 **T229:** YAML de examen e inventario en inglés. Las clases antiguas conservan sus columnas propias.
 El editor permite renombrar las que coinciden con claves del aula antes de corregir.
-Auditoría: 671 pruebas GUI correctas; guías de descarga y desarrollo identificadas.
-[Formato y decisión](../adr/0042-yaml-en-ingles.md). Compilado, pendiente de instalación.
+Auditoría: 671 pruebas GUI correctas; guías de descarga y desarrollo identificadas. [Formato y decisión](../adr/0042-yaml-en-ingles.md). Compilado, pendiente de instalación.
 **T235:** zoom y ayuda desde el editor. [Evidencia](../reviews/evidence/T235/RESULTADOS.md). [Auditoría AutoCheck](../research/AUTOCHECK-2026-11-05.md).
 
 **T227 terminado:** controles de aula simplificados, ocultación compartida y

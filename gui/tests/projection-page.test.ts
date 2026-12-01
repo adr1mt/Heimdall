@@ -3,20 +3,27 @@ import { runInNewContext } from 'node:vm'
 import { PAGE_HTML, PAGE_JS } from '../src/main/projection-page'
 
 // A DOM just big enough for the page script: elements with textContent,
-// className, children, hidden and event listeners. No layout, so the fitting
-// code sees a page that never overflows and every box sits at the origin.
+// className, children, hidden and event listeners. The fitting code receives
+// fixed measurements here; the browser is what verifies actual layout.
 // There is no innerHTML at all: a script that tried it would write nothing.
 class Node {
   className = ''
   hidden = false
   title = ''
-  style: Record<string, string> = {}
+  style = { transform: '', setProperty: (key: string, value: string) => { this.css[key] = value } }
+  css: Record<string, string> = {}
+  attributes: Record<string, string> = {}
   children: Node[] = []
   offsetWidth = 200
   offsetHeight = 80
+  clientHeight = 800
+  scrollTop = 0
+  scrollLeft = 0
   listeners: Record<string, (() => void)[]> = {}
   private text = ''
   constructor(readonly tag: string) {}
+  get tHead(): Node { return this.children[0] }
+  setAttribute(name: string, value: string): void { this.attributes[name] = value }
   get textContent(): string { return this.text + this.children.map((c) => c.textContent).join('') }
   set textContent(value: string) { this.text = value; this.children = [] }
   append(...nodes: (Node | string)[]): void {
@@ -48,22 +55,38 @@ const SNAPSHOT = {
   ]
 }
 
-function start(): Page {
+function start(fullscreen: 'unsupported' | 'allowed' | 'rejected' = 'unsupported'): Page {
   const byId: Record<string, Node> = {}
-  for (const id of ['wait', 'view', 'm', 'live', 'title', 'tip', 'round']) byId[id] = new Node('div')
+  for (const id of ['wait', 'view', 'matrix', 'm', 'live', 'title', 'tip', 'round', 'round-label', 'round-value', 'fullscreen', 'full-message']) byId[id] = new Node('div')
   byId.view.hidden = true
   byId.tip.hidden = true
   byId.round.hidden = true
+  byId.fullscreen.hidden = true
+  byId['full-message'].hidden = true
   let next: Answer = { status: 200, body: { state: 'allowed', version: 1, snapshot: SNAPSHOT } }
   const fetch = async (): Promise<unknown> => {
     const a = next
     if (a === 'network-error') throw new TypeError('Failed to fetch')
     return { status: a.status, json: async () => a.body }
   }
+  const events = new Node('document')
   const document = {
     getElementById: (id: string) => byId[id],
     createElement: (tag: string) => new Node(tag),
-    documentElement: { scrollWidth: 0, scrollHeight: 0, clientWidth: 1920, clientHeight: 1080 }
+    fullscreenEnabled: fullscreen !== 'unsupported',
+    fullscreenElement: null as object | null,
+    documentElement: {
+      requestFullscreen: async () => {
+        if (fullscreen === 'rejected') throw new Error('Fullscreen not allowed')
+        document.fullscreenElement = document.documentElement
+        events.fire('fullscreenchange')
+      }
+    },
+    exitFullscreen: async () => {
+      document.fullscreenElement = null
+      events.fire('fullscreenchange')
+    },
+    addEventListener: events.addEventListener.bind(events)
   }
   runInNewContext(PAGE_JS, {
     document, fetch, AbortController, Date, Object,
@@ -100,18 +123,24 @@ describe('projection page', () => {
     p.answer({ status: 200, body: { state: 'allowed', version: 2, snapshot: { ...SNAPSHOT, round: { state: 'waiting', pass: 2, left: 272 } } } })
     await vi.advanceTimersByTimeAsync(2_000)
     expect(p.byId.round.hidden).toBe(false)
-    expect(p.byId.round.textContent).toBe('Próxima vuelta en 04:32')
+    expect(p.byId['round-label'].textContent).toBe('Próxima corrección')
+    expect(p.byId['round-value'].textContent).toBe('04:32')
     p.answer({ status: 204 })
     await vi.advanceTimersByTimeAsync(10_000)
-    expect(p.byId.round.textContent).toBe('Próxima vuelta en 04:22')
-    await vi.advanceTimersByTimeAsync(300_000)
-    expect(p.byId.round.textContent).toBe('Empieza la vuelta…')
+    expect(p.byId['round-value'].textContent).toBe('04:22')
+    await vi.advanceTimersByTimeAsync(240_000)
+    expect(p.byId['round-value'].textContent).toBe('00:22')
+    expect(p.byId.round.classList.contains('soon')).toBe(true)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(p.byId['round-value'].textContent).toBe('A punto de empezar')
     p.answer({ status: 200, body: { state: 'allowed', version: 3, snapshot: { ...SNAPSHOT, round: { state: 'running', pass: 3, left: null } } } })
     await vi.advanceTimersByTimeAsync(2_000)
-    expect(p.byId.round.textContent).toBe('Corrigiendo vuelta 3…')
+    expect(p.byId['round-label'].textContent).toBe('Vuelta 3')
+    expect(p.byId['round-value'].textContent).toBe('Corrigiendo…')
     p.answer({ status: 200, body: { state: 'allowed', version: 4, snapshot: { ...SNAPSHOT, round: { state: 'paused', pass: 3, left: null } } } })
     await vi.advanceTimersByTimeAsync(2_000)
-    expect(p.byId.round.textContent).toBe('Examen en pausa')
+    expect(p.byId['round-label'].textContent).toBe('Modo examen')
+    expect(p.byId['round-value'].textContent).toBe('En pausa')
     p.answer({ status: 200, body: { state: 'allowed', version: 5, snapshot: { ...SNAPSHOT, round: null } } })
     await vi.advanceTimersByTimeAsync(2_000)
     expect(p.byId.round.hidden).toBe(true)
@@ -127,14 +156,39 @@ describe('projection page', () => {
     expect(p.byId.round.hidden).toBe(true)
   })
 
-  it('keeps the round clock slot beside the live indicator', () => {
-    expect(PAGE_HTML).toContain('<h1 id="title"></h1><span id="round" class="round" hidden></span><span id="live" class="live"></span>')
+  it('puts the round clock and fullscreen button in the header', () => {
+    const header = PAGE_HTML.match(/<header[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? ''
+    for (const id of ['title', 'live', 'round-label', 'round-value', 'fullscreen']) {
+      expect(header).toContain('id="' + id + '"')
+    }
   })
 
   it('has a legend for every cell', () => {
-    for (const text of ['OK</span>Correcto', '✕</span>Incorrecto', '?</span>Sin evaluar (problema técnico, no cuenta como fallo)', '·</span>Sin dato']) {
+    for (const text of ['✓</span>Correcto', '✕</span>Incorrecto', '?</span>Sin evaluar (incidencia técnica)', '·</span>Sin dato']) {
       expect(PAGE_HTML).toContain(text)
     }
+  })
+
+  it('lets the classroom enter and leave fullscreen', async () => {
+    const p = start('allowed')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(p.byId.fullscreen.hidden).toBe(false)
+    p.byId.fullscreen.fire('click')
+    expect(p.byId.fullscreen.textContent).toBe('Salir de pantalla completa')
+    p.byId.fullscreen.fire('click')
+    expect(p.byId.fullscreen.textContent).toBe('Pantalla completa')
+  })
+
+  it('reports a rejected fullscreen request and omits the control on unsupported browsers', async () => {
+    const p = start('rejected')
+    const unsupported = start()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(unsupported.byId.fullscreen.hidden).toBe(true)
+    p.byId.fullscreen.fire('click')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(p.byId['full-message'].hidden).toBe(false)
+    expect(p.byId['full-message'].textContent).toContain('El navegador no ha permitido')
+    expect(shown(p)).toBe(true)
   })
 
   it('puts the grade row under the names, in the fixed header', async () => {
@@ -147,7 +201,58 @@ describe('projection page', () => {
     expect(head.children[1].textContent).toContain('—Sin nota final')
     expect(body.children).toHaveLength(2)
     expect(body.children[1].textContent).toBe('Puerto abierto×2?·')
-    expect(body.children[0].children[0].title).toBe('')
+    expect(body.children[0].children[0].title).toBe('Servicio activo')
+    expect(body.children[0].children[1].attributes['aria-label']).toBe('Correcto')
+  })
+
+  it('shows a shared grade label just once and preserves individual meanings', async () => {
+    const p = start()
+    const students = SNAPSHOT.students.map((st) => ({ ...st, label: 'Provisional', tone: 'pending', grade: '7,5' }))
+    p.answer({ status: 200, body: { state: 'allowed', version: 2, snapshot: { ...SNAPSHOT, students } } })
+    await vi.advanceTimersByTimeAsync(2000)
+    const gradeRow = () => p.byId.m.tHead.children[1].children
+    expect(gradeRow().map((cell) => cell.textContent)).toEqual(['Nota sobre 10Provisional', '7,5', '7,5'])
+    p.answer({ status: 200, body: { state: 'allowed', version: 3, snapshot: {
+      ...SNAPSHOT, students: [{ ...students[0], label: 'Aprobado', tone: 'pass' }, students[1]]
+    } } })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(gradeRow()[1].children[1].className).toBe('sr')
+    expect(gradeRow()[1].children[1].textContent).toBe('Aprobado')
+    expect(gradeRow()[2].textContent).toBe('7,5Provisional')
+  })
+
+  it('briefly highlights only changed results and preserves scroll on new data', async () => {
+    const p = start()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(lit(p, 'changed')).toEqual([])
+    p.byId.matrix.scrollTop = 300
+    p.byId.matrix.scrollLeft = 100
+    p.answer({ status: 200, body: { state: 'allowed', version: 2, snapshot: {
+      ...SNAPSHOT, students: [{ ...SNAPSHOT.students[0], grade: '8,5', cells: ['PASS', 'PASS'] }, SNAPSHOT.students[1]]
+    } } })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(lit(p, 'changed')).toEqual(['span:8,5', 'span:✓'])
+    expect(p.byId.matrix.scrollTop).toBe(300)
+    expect(p.byId.matrix.scrollLeft).toBe(100)
+    p.answer({ status: 204 })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(lit(p, 'changed')).toEqual([])
+  })
+
+  it('does not highlight a different matrix or the first result after permission is lost', async () => {
+    const p = start()
+    await vi.advanceTimersByTimeAsync(0)
+    const different = { ...SNAPSHOT, title: 'Práctica 4', students: [
+      { ...SNAPSHOT.students[0], grade: '8,5', cells: ['FAIL', 'PASS'] }, SNAPSHOT.students[1]
+    ] }
+    p.answer({ status: 200, body: { state: 'allowed', version: 2, snapshot: different } })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(lit(p, 'changed')).toEqual([])
+    p.answer({ status: 403, body: { state: 'rejected' } })
+    await vi.advanceTimersByTimeAsync(2000)
+    p.answer({ status: 200, body: { state: 'allowed', version: 3, snapshot: { ...SNAPSHOT, title: different.title } } })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(lit(p, 'changed')).toEqual([])
   })
 
   it('lights up the row and column of a cell and explains it in a tooltip', async () => {
@@ -161,7 +266,7 @@ describe('projection page', () => {
     expect(parts(p)).toEqual(['Ana', 'Puerto abierto', '?Sin evaluar (problema técnico, no cuenta como fallo)'])
     expect(p.byId.tip.title).toBe('')
     expect(lit(p, 'hr')).toEqual(['tr:Puerto abierto×2?·'])
-    expect(lit(p, 'hc')).toEqual(['th:Ana', 'th:7,5Provisional', 'td:OK', 'td:?'])
+    expect(lit(p, 'hc')).toEqual(['th:Ana', 'td:7,5Provisional', 'td:✓', 'td:?'])
     expect(lit(p, 'on')).toEqual(['span:?'])
     // Right of the cell, centred on it, as a transform: no layout change.
     expect(p.byId.tip.style.transform).toBe('translate(150px,275px)')
@@ -176,7 +281,7 @@ describe('projection page', () => {
     const [first, second] = p.byId.m.children[1].children
     const said = (cell: Node): string => { cell.fire('mouseenter'); const t = parts(p)[2]; cell.fire('mouseleave'); return t }
     expect([said(first.children[1]), said(first.children[2]), said(second.children[2])])
-      .toEqual(['OKCorrecto', '✕Incorrecto', '·Sin dato (aún no hay resultado)'])
+      .toEqual(['✓Correcto', '✕Incorrecto', '·Sin dato (aún no hay resultado)'])
     expect(p.byId.tip.hidden).toBe(true)
   })
 
@@ -187,7 +292,7 @@ describe('projection page', () => {
     name.fire('mouseenter')
     expect(p.byId.tip.hidden).toBe(true)
     expect(lit(p, 'hr')).toEqual([])
-    expect(lit(p, 'hc')).toEqual(['th:Bruno', 'th:—Sin nota final', 'td:✕', 'td:·'])
+    expect(lit(p, 'hc')).toEqual(['th:Bruno', 'td:—Sin nota final', 'td:✕', 'td:·'])
     name.fire('mouseleave')
     expect(lit(p, 'hc')).toEqual([])
   })
@@ -219,19 +324,25 @@ describe('projection page', () => {
     expect(p.byId.live.textContent).toBe('En directo · actualizado 10:42:09')
   })
 
-  it('dims the table on a short cut and recovers without losing it', async () => {
+  it('keeps the table readable and freezes the clock during a short cut', async () => {
     const p = start()
     await vi.advanceTimersByTimeAsync(0)
+    p.answer({ status: 200, body: { state: 'allowed', version: 2, snapshot: { ...SNAPSHOT, round: { state: 'waiting', pass: 1, left: 90 } } } })
+    await vi.advanceTimersByTimeAsync(2000)
     p.answer('network-error')
-    await vi.advanceTimersByTimeAsync(10_000)
+    await vi.advanceTimersByTimeAsync(2200)
+    const frozen = p.byId['round-value'].textContent
+    await vi.advanceTimersByTimeAsync(8000)
     expect(shown(p)).toBe(true)
     expect(p.byId.view.className).toBe('offline')
-    expect(p.byId.live.textContent).toBe('Sin conexión con el portátil · reintentando')
+    expect(p.byId.live.textContent).toBe('Sin conexión · último contacto 10:42:09')
+    expect(p.byId['round-value'].textContent).toBe(frozen)
     expect(table(p)).toContain('Servicio activo')
     p.answer({ status: 204 })
     await vi.advanceTimersByTimeAsync(2000)
     expect(p.byId.view.className).toBe('')
-    expect(p.byId.live.textContent).toMatch(/^En directo · actualizado 10:42:1\d$/)
+    expect(p.byId.live.textContent).toBe('En directo · actualizado 10:42:21')
+    expect(p.byId['round-value'].textContent).toBe('01:18')
   })
 
   it('gives up after 30 seconds without contact', async () => {
@@ -243,7 +354,7 @@ describe('projection page', () => {
     await vi.advanceTimersByTimeAsync(2_000)
     expect(shown(p)).toBe(false)
     expect(table(p)).toBe('')
-    expect(p.byId.wait.textContent).toBe('La proyección está apagada.')
+    expect(p.byId.wait.textContent).toBe('Sin conexión con el portátil. Reintentando…')
   })
 
   it('drops the table at once when the laptop no longer allows it', async () => {
