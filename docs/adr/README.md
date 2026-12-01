@@ -58,3 +58,4 @@ Solo decisiones **cerradas**. Lo que sigue abierto está en
 
 - [ADR-0044 · Exámenes declarativos](0044-examen-declarativo.md).
 - [ADR-0045 · Proyección de la matriz en otro equipo de la red](0045-proyeccion-remota.md).
+- [ADR-0046 · Nombre corto de una comprobación para proyectar](0046-nombre-corto-de-comprobacion.md).

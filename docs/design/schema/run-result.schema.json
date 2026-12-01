@@ -307,6 +307,13 @@
         "description": {
           "type": "string"
         },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^\\S(?:[^\\r\\n]*\\S)?$",
+          "description": "Nombre corto que la proyección muestra en lugar de description (ADR-0046). Ausente si el examen no lo da."
+        },
         "weight": {
           "type": "number",
           "minimum": 0

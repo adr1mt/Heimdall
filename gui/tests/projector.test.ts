@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { machineLiterals, maskMachines, maskerFor } from '../src/renderer/src/lib/projector'
+import { checkWording, machineLiterals, maskMachines, maskerFor } from '../src/renderer/src/lib/projector'
 
 describe('modo proyector', () => {
   it('tapa las direcciones IPv4 de una orden', () => {
@@ -45,5 +45,18 @@ describe('modo proyector', () => {
     const text = 'ssh alu1@127.1.2.3'
     expect(maskerFor(false, machineLiterals(['127.1.2.3']))(text)).toBe(text)
     expect(maskerFor(true, machineLiterals(['127.1.2.3']))(text)).not.toBe(text)
+  })
+})
+
+describe('nombre corto de la comprobación (ADR-0046)', () => {
+  const check = { description: 'PTR de 10.X.2.25', label: 'Zona inversa' }
+  it('en el proyector se ve el label, nunca la descripción', () => {
+    expect(checkWording(check, true)).toBe('Zona inversa')
+  })
+  it('fuera del proyector el profesor sigue viendo la descripción', () => {
+    expect(checkWording(check, false)).toBe('PTR de 10.X.2.25')
+  })
+  it('sin label, el proyector muestra la descripción como antes', () => {
+    expect(checkWording({ description: 'named responde' }, true)).toBe('named responde')
   })
 })

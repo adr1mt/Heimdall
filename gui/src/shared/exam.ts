@@ -36,6 +36,8 @@ export interface Assertion {
 export interface Check {
   id: string
   description: string
+  /** Short name the projection shows instead of the description (ADR-0046). */
+  label?: string
   /** Logical host the command runs on. Empty for a `value:` check. */
   on: string
   /** The command, as a vector of arguments. There is no shell, ever. */
@@ -116,6 +118,7 @@ function readCheck(value: unknown): Check {
   return {
     id: text(raw.id),
     description: text(raw.description),
+    ...(raw.label !== undefined ? { label: text(raw.label) } : {}),
     on: text(raw.on),
     cmd: Array.isArray(raw.cmd) ? raw.cmd.map(text) : [],
     value: text(raw.value),
@@ -154,8 +157,8 @@ function formatProblem(doc: unknown): string | null {
       const group=object(value,path,['group','checks']);field(group,'group',path,'string')
       for(const [j,value] of array(group.checks,`${path}.checks`).entries()) {
         const at=`${path}.checks[${j+1}]`
-        const c=object(value,at,['id','description','on','cmd','value','weight','timeout','sudo',...ASSERTIONS])
-        for(const key of ['id','description','on','value','timeout','contains','equals','not_contains']) field(c,key,at,'string')
+        const c=object(value,at,['id','description','label','on','cmd','value','weight','timeout','sudo',...ASSERTIONS])
+        for(const key of ['id','description','label','on','value','timeout','contains','equals','not_contains']) field(c,key,at,'string')
         field(c,'weight',at,'number');field(c,'exit_code',at,'integer');field(c,'sudo',at,'boolean')
         for(const arg of array(c.cmd,`${at}.cmd`)) if(typeof arg!=='string') throw new Error(`${at}.cmd: cada argumento debe ser texto.`)
         if(ASSERTIONS.filter(key=>c[key]!==undefined).length!==1) throw new Error(`${at}: debe tener exactamente una aserción.`)
@@ -230,6 +233,7 @@ function count(value: string): number | string {
 
 function writeCheck(check: Check): Record<string, unknown> {
   const out: Record<string, unknown> = { id: check.id, description: check.description }
+  if (check.label !== undefined) out.label = check.label
   if (check.cmd.length > 0) {
     if (check.on) out.on = check.on
     if (check.weight.trim()) out.weight = weight(check.weight)

@@ -1,6 +1,7 @@
 package model
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 	"time"
@@ -319,5 +320,43 @@ func TestConsolidateCarriesNoStudentOutput(t *testing.T) {
 	}
 	if !strings.Contains(string(data), `"kind": "consolidation"`) {
 		t.Error("la consolidación no se identifica como tal y se podría leer como un artefacto")
+	}
+}
+
+// The short name of the projection (ADR-0046) survives the chain, and a check
+// without one carries no label key at all, as before.
+func TestConsolidateKeepsTheLabel(t *testing.T) {
+	run := tuesday()
+	for i := range run.Students {
+		run.Students[i].Checks[0].Label = "Nombre corto"
+	}
+	got, err := Consolidate(chainOf(run))
+	if err != nil {
+		t.Fatalf("Consolidate: %v", err)
+	}
+	for _, s := range got.Students {
+		if s.Checks[0].Label != "Nombre corto" || s.Checks[1].Label != "" {
+			t.Errorf("%s: labels %q, %q", s.StudentID, s.Checks[0].Label, s.Checks[1].Label)
+		}
+	}
+	data, err := json.Marshal(got)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(string(data), `"label":"Nombre corto"`); n != 2 {
+		t.Errorf("label appears %d times in the consolidation, want 2", n)
+	}
+}
+
+func TestCheckResultOmitsAnAbsentLabel(t *testing.T) {
+	without, _ := json.Marshal(chainCheck("C-1", 1, Pass, CauseNone))
+	if strings.Contains(string(without), `"label"`) {
+		t.Errorf("check without label serialises a label key: %s", without)
+	}
+	with := chainCheck("C-1", 1, Pass, CauseNone)
+	with.Label = "Corto"
+	data, _ := json.Marshal(with)
+	if !strings.Contains(string(data), `"label":"Corto"`) {
+		t.Errorf("label lost: %s", data)
 	}
 }

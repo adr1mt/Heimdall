@@ -125,10 +125,13 @@ type Score struct {
 
 // CheckResult is the academic layer: one check, for one student.
 type CheckResult struct {
-	CheckID     string  `json:"check_id"`
-	Group       string  `json:"group"`
-	Description string  `json:"description"`
-	Weight      float64 `json:"weight"`
+	CheckID     string `json:"check_id"`
+	Group       string `json:"group"`
+	Description string `json:"description"`
+	// Label is the short name the projection shows instead of Description
+	// (ADR-0046). Absent when the exam gives none.
+	Label  string  `json:"label,omitempty"`
+	Weight float64 `json:"weight"`
 
 	Status AcademicStatus `json:"status"`
 	Cause  Cause          `json:"cause"`            // NONE when PASS or FAIL

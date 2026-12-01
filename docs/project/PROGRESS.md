@@ -3,6 +3,7 @@
 **Actualizado**: 2026-12-01 · **Fase**: 9 — Endurecimiento y publicación
 
 ## Última sesión
+**T238:** cada comprobación puede llevar un nombre corto (`label`, máx. 40 caracteres) que la proyección enseña en lugar de la descripción. [Decisión](../adr/0046-nombre-corto-de-comprobacion.md).
 **T236:** proyectar la matriz en el navegador de otro equipo de la wifi, con permiso del profesor y lista blanca de datos. [Decisión](../adr/0045-proyeccion-remota.md). Probada en un PC real de la red; sin probar aún en la app instalada.
 **T237:** página de proyección para proyector: encaja en pantalla, colores sólidos, nota arriba, indicador en directo, aguanta cortes de 30 s, leyenda y título proyecto · clase.
 **T230:** exportación HTML local y ZIP individual importado en Moodle 4.5.16+. Paquetes locales verificados, pendientes de instalación. [Evidencia](../reviews/evidence/T230/RESULTADOS.md).
@@ -29,8 +30,7 @@ Cambiar criterios separa registros automáticamente. Finalizar espera la activa,
 fija las notas válidas y abre una lista limpia de alumno/mejor nota, también
 al reabrir. Histórico por sesiones; informes confirmados y reintentos con estado
 por alumno, sin afectar notas por SSH. Exportación CSV/Moodle conservada.
-[Evidencia](../reviews/evidence/T221/RESULTADOS.md).
-[Decisión](../adr/0040-pausa-explicita-y-lista-final.md).
+[Evidencia](../reviews/evidence/T221/RESULTADOS.md). [Decisión](../adr/0040-pausa-explicita-y-lista-final.md).
 
 ## Problemas conocidos y límites
 

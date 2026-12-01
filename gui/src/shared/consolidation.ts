@@ -29,6 +29,8 @@ export interface ConsolidatedCheck {
   check_id: string
   group: string
   description: string
+  /** Short name shown instead of the description when projecting (ADR-0046). */
+  label?: string
   weight: number
   status: AcademicStatus
   cause: Cause

@@ -1207,3 +1207,7 @@ El usuario descarta la compatibilidad española. ADR-0042 fija las claves y refe
 ## T236 · Proyección remota (2026-12-01)
 
 ADR-0045: servidor HTTP propio de la GUI, apagado por defecto, con permiso por equipo, como mucho 3 peticiones pendientes y una instantánea de lista blanca construida en el portátil.
+
+## T238 · Nombre corto para proyectar (2026-12-01)
+
+ADR-0046: clave opcional `label` por comprobación, de una línea y 40 caracteres como máximo, sin `${...}`. La proyección remota y el modo proyector la muestran en lugar de la descripción, que no sale del portátil. Sin `label` el artefacto no cambia. No se toca ADR-0045 ni la página de proyección.

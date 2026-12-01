@@ -75,7 +75,7 @@ import {
 import { studentShortNames } from '@/lib/summary'
 import { buildMatrix, type MatrixRow } from '@/lib/matrix'
 import { attemptsText, chainTally, chainText, fromRunText } from '@/lib/chain'
-import { machineLiterals, maskerFor } from '@/lib/projector'
+import { checkWording, machineLiterals, maskerFor } from '@/lib/projector'
 import type { Consolidation, ConsolidatedCheck } from '../../../shared/consolidation'
 import type { AcademicStatus } from '../../../shared/events'
 import type { CheckResult, RunResult, Stream, StudentResult } from '../../../shared/artifact'
@@ -601,15 +601,16 @@ function MatrixRowView({
   selected: Selection | null
   onPick: (selection: Selection) => void
 }) {
+  const wording = checkWording(row, useApp((s) => s.projector))
   return (
     <tr className="group hover:bg-secondary/60 focus-within:bg-secondary/60">
       <th
         scope="row"
         className="sticky left-0 z-10 border-b border-r border-border bg-background px-3 py-1.5 text-left text-xs font-normal group-hover:bg-secondary group-focus-within:bg-secondary"
-        title={`${row.group} · ${row.description} · peso ${row.weight}`}
+        title={`${row.group} · ${wording} · peso ${row.weight}`}
       >
         <span className="flex items-center gap-2">
-          <span className="case-name min-w-0 flex-1 line-clamp-2 wrap-break-word">{row.description}</span>
+          <span className="case-name min-w-0 flex-1 line-clamp-2 wrap-break-word">{wording}</span>
           {row.weight !== 1 && <span className="shrink-0 text-muted-foreground">{t.results.matrixWeight(row.weight)}</span>}
         </span>
       </th>
@@ -636,8 +637,8 @@ function MatrixRowView({
             <button
               type="button"
               onClick={() => onPick({ studentId: student.student_id, checkId: check.check_id })}
-              title={`${student.name} · ${row.description} · ${STATUS_TEXT[check.status]}${check.cause !== 'NONE' ? ` · ${CAUSE_TEXT[check.cause]}` : ''}`}
-              aria-label={`${student.name}, ${row.description}: ${STATUS_TEXT[check.status]}`}
+              title={`${student.name} · ${wording} · ${STATUS_TEXT[check.status]}${check.cause !== 'NONE' ? ` · ${CAUSE_TEXT[check.cause]}` : ''}`}
+              aria-label={`${student.name}, ${wording}: ${STATUS_TEXT[check.status]}`}
               className={cn(
                 'matrix-state inline-flex h-7 w-8 items-center justify-center rounded text-xs font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                 matrixCellTone(check.status),
@@ -916,6 +917,7 @@ function ChainCheckDetail({
   onClose: () => void
 }) {
   const attempts = attemptsText(check.attempts)
+  const wording = checkWording(check, useApp((s) => s.projector))
   // The technical reason names the machine that could not be reached.
   const mask = useMask(useRun((s) => s.artifact))
   return (
@@ -926,8 +928,8 @@ function ChainCheckDetail({
           <p className="mt-1 text-sm">
             <span className="font-mono">{check.check_id}</span> · {name}
           </p>
-          {check.description && (
-            <p className="text-xs text-muted-foreground">{check.description}</p>
+          {wording && (
+            <p className="text-xs text-muted-foreground">{wording}</p>
           )}
         </div>
         <Button variant="ghost" size="icon" aria-label={t.errors.dismiss} onClick={onClose}>
@@ -1222,6 +1224,7 @@ function StudentDetailView({
   const appearance = gradeAppearance(best.student, scale.passMark)
   const counts = tally(student.checks)
   const groups = [...new Set(student.checks.map((check) => check.group))]
+  const projector = useApp((s) => s.projector)
   return (
     <div className="flex h-full flex-col">
       <ViewHeader
@@ -1269,7 +1272,7 @@ function StudentDetailView({
                     >
                       {GLYPH[check.status]}
                     </span>
-                    <span className="flex-1 text-sm">{check.description || check.check_id}</span>
+                    <span className="flex-1 text-sm">{checkWording(check, projector) || check.check_id}</span>
                     <span className="text-xs text-muted-foreground">
                       {STATUS_TEXT[check.status]} · peso {check.weight}
                     </span>
@@ -1316,6 +1319,7 @@ function CheckDetail({
 }) {
   const execution = check.execution
   const projector = useApp((s) => s.projector)
+  const wording = checkWording(check, projector)
   // The command, the output and the technical reason of a check are where the
   // address of the machine travels in plain sight.
   const mask = useMask(useRun((s) => s.artifact))
@@ -1327,8 +1331,8 @@ function CheckDetail({
           <p className="mt-1 text-sm">
             <span className="font-mono">{check.check_id}</span> · {student.name}
           </p>
-          {check.description && (
-            <p className="text-xs text-muted-foreground">{check.description}</p>
+          {wording && (
+            <p className="text-xs text-muted-foreground">{wording}</p>
           )}
         </div>
         <Button variant="ghost" size="icon" aria-label={t.errors.dismiss} onClick={onClose}>

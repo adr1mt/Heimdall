@@ -160,6 +160,35 @@ groups:
     expect(yaml).not.toMatch(/^\s+on:/m)
   })
 
+  it('conserva el label de la comprobación y no lo inventa (ADR-0046)', () => {
+    const exam = parse(`
+exam: "P"
+version: 1
+hosts: [host1]
+groups:
+  - group: "DNS"
+    checks:
+      - id: dns-escucha
+        description: "BIND no escolta a puigcastellar1"
+        label: "Escucha de BIND"
+        on: host1
+        cmd: ["ss", "-lntu"]
+        contains: ":53"
+      - id: dns-activo
+        description: "named responde"
+        on: host1
+        cmd: ["dig"]
+        exit_code: 0
+`)
+    const [withLabel, without] = allChecks(exam)
+    expect(withLabel.label).toBe('Escucha de BIND')
+    expect(without.label).toBeUndefined()
+    const yaml = examYaml(exam)
+    expect(yaml).toMatch(/label: "?Escucha de BIND"?\n/)
+    expect(yaml.match(/label:/g)).toHaveLength(1)
+    expect(allChecks(parse(yaml))[0].label).toBe('Escucha de BIND')
+  })
+
   it('un YAML que no se puede leer se dice, no se vacía', () => {
     const read = readExam('exam: "P"\n  mal: [')
     expect('problem' in read).toBe(true)

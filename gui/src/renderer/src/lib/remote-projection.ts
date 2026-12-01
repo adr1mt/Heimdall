@@ -6,7 +6,7 @@ import { exploreResults, filterRun, NO_FILTERS, scoreView } from './results'
 import { gradeAppearance } from './grade-appearance'
 import { sessionGrade } from './session-grade'
 import { studentShortNames } from './summary'
-import { machineLiterals, maskMachines } from './projector'
+import { machineLiterals, maskMachines, projectedWording } from './projector'
 import type { Scale } from './scale'
 
 /**
@@ -16,7 +16,9 @@ import type { Scale } from './scale'
  * weight, the academic state of each cell and the grade on show. Hidden
  * students are left out, not hidden later. Check wording goes through the same
  * machine masking as the projector mode, because a teacher may have written
- * an address into it.
+ * an address into it. When the exam gives a check a short name (`label`,
+ * ADR-0046) that is the wording, and the description never leaves the laptop:
+ * in an exam it can give the answer away.
  *
  * The title is what the teacher sees on the laptop: the open project's name
  * and, when this run is bound to a saved correction, the class it belongs to.
@@ -54,7 +56,7 @@ export function projectionSnapshot(
   return {
     title: mask(projectionTitle(artifact, saved, projectName)),
     max: String(scale.max),
-    checks: matrix.rows.map((row) => ({ description: mask(row.description), weight: row.weight })),
+    checks: matrix.rows.map((row) => ({ description: mask(projectedWording(row)), weight: row.weight })),
     students
   }
 }

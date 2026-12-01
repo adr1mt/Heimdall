@@ -24,6 +24,10 @@ export interface ProjectionSnapshot {
   title: string
   /** Top of the teacher's scale, as text: «10», «100». */
   max: string
+  /**
+   * `description` is the wording shown on the row: the check's `label` when
+   * the exam gives one (ADR-0046), its description otherwise. Never both.
+   */
   checks: { description: string; weight: number }[]
   students: ProjectionStudent[]
 }

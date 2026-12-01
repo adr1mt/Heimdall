@@ -165,6 +165,19 @@ consumidor debe **ignorar lo que no conozca** en lugar de fallar.
 Un PLAN inválido no abre el flujo: el proceso sale con 2 y escribe el error en
 `stderr`, con fichero y línea, antes de tocar ninguna máquina.
 
+### `label` (ADR-0046)
+
+Cada comprobación del artefacto y de la consolidación puede llevar `label`: el
+nombre corto que el profesor escribió en el examen para proyectar. Solo aparece
+si el examen lo da (`omitempty`); sin él, el artefacto es el de siempre. Es un
+campo añadido: no mueve `contract_version`, `schema_version` ni `plan_hash`, y
+`check.end` no lo lleva, igual que no lleva `description`.
+
+La GUI lo usa solo al proyectar. En la proyección remota, si hay `label`, la
+fila muestra el `label` y la descripción no viaja en la instantánea; en el modo
+proyector local, la matriz, la lista y el detalle muestran el `label`. La vista
+normal del profesor y el informe del alumno siguen con la descripción.
+
 ## 6. Ejemplo
 
 Prototipo de dos alumnos, uno correcto y uno con la máquina apagada, recortado:

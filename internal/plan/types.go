@@ -72,11 +72,15 @@ type Group struct {
 // Check is one check. Weight and Timeout are resolved against defaults at
 // load time, so they are never nil once LoadExam returns.
 type Check struct {
-	ID          string    `yaml:"id"`
-	Description string    `yaml:"description"`
-	On          string    `yaml:"on"` // logical host, empty for a value: check
-	Weight      *float64  `yaml:"weight"`
-	Timeout     *Duration `yaml:"timeout"`
+	ID          string `yaml:"id"`
+	Description string `yaml:"description"`
+	// Label is the short name the projection shows instead of the
+	// description, so a projected exam does not give the answer away
+	// (ADR-0046). Nil when absent; an explicit empty label is a PLAN error.
+	Label   *string   `yaml:"label"`
+	On      string    `yaml:"on"` // logical host, empty for a value: check
+	Weight  *float64  `yaml:"weight"`
+	Timeout *Duration `yaml:"timeout"`
 
 	Cmd   []string `yaml:"cmd"`   // argument vector, never a shell string
 	Value string   `yaml:"value"` // check without a command (M-11)

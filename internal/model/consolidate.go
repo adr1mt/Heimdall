@@ -73,6 +73,7 @@ type ConsolidatedCheck struct {
 	CheckID     string  `json:"check_id"`
 	Group       string  `json:"group"`
 	Description string  `json:"description"`
+	Label       string  `json:"label,omitempty"` // ADR-0046
 	Weight      float64 `json:"weight"`
 
 	Status AcademicStatus `json:"status"`
@@ -204,6 +205,7 @@ func consolidateStudent(id string, runs []*RunResult, plan PlanSummary) Consolid
 					CheckID:     c.CheckID,
 					Group:       c.Group,
 					Description: c.Description,
+					Label:       c.Label,
 					Weight:      c.Weight,
 					Status:      c.Status,
 					Cause:       c.Cause,

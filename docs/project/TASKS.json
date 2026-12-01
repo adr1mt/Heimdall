@@ -5602,6 +5602,47 @@
         "gui/tests/remote-projection.test.ts",
         "npm test, typecheck"
       ]
+    },
+    {
+      "id": "T238",
+      "title": "Nombre corto por comprobación para la proyección",
+      "phase": 9,
+      "status": "DONE",
+      "priority": "P1",
+      "depends_on": [
+        "T236"
+      ],
+      "goal": "Que la proyección al aula no revele la solución: cada comprobación puede llevar un nombre corto que sustituye a su descripción en pantalla.",
+      "scope": [
+        "Motor: clave opcional label por comprobación, de una línea, sin espacios en los extremos, 40 caracteres como máximo y sin ${...}. Error de PLAN con fichero y línea.",
+        "label viaja en el PLAN resuelto, en cada resultado de comprobación del artefacto (omitempty), en la consolidación y en lo que lee la sesión.",
+        "GUI: tipos del artefacto y de la consolidación; el editor y el informe aceptan exámenes con label.",
+        "Proyección remota: con label, la fila muestra solo el label y la descripción no viaja en la instantánea.",
+        "Modo proyector local: con label, la matriz, la lista y el detalle muestran el label. La vista normal no cambia.",
+        "ADR nuevo, 02-FORMATO, 09-CONTRATO-GUI y DECISIONS."
+      ],
+      "acceptance": [
+        "Un examen con label válido carga y el artefacto lleva label en cada resultado de esa comprobación.",
+        "label de más de 40 caracteres, con salto de línea, con espacios en los extremos, vacío explícito o con ${X} es error de PLAN (exit 2) con fichero y línea.",
+        "Un examen sin label produce un artefacto sin la clave label, idéntico al de antes.",
+        "label se conserva en la consolidación de una cadena.",
+        "Con label, la instantánea de proyección no contiene la descripción; sin label, la instantánea es la de antes.",
+        "En modo proyector local las filas con label muestran el label; fuera de él, la descripción.",
+        "make check, npm test y npm run typecheck en gui/ pasan."
+      ],
+      "out_of_scope": [
+        "gui/src/main/projection-page.ts y su test (rediseño en otra sesión).",
+        "Cambiar el plan_hash o el contract_version."
+      ],
+      "tests": [
+        "internal/plan/label_test.go",
+        "internal/plan/parse_test.go",
+        "internal/model/consolidate_test.go",
+        "gui/tests/projector.test.ts",
+        "gui/tests/remote-projection.test.ts",
+        "gui/tests/editor.test.ts",
+        "make check, npm test, typecheck"
+      ]
     }
   ]
 }

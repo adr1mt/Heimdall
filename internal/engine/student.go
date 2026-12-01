@@ -299,6 +299,7 @@ func skeleton(c plan.ResolvedCheck, cause model.Cause, detail string) model.Chec
 		CheckID:     c.ID,
 		Group:       c.Group,
 		Description: c.Description,
+		Label:       c.Label,
 		Weight:      c.Weight,
 		Status:      status,
 		Cause:       finalCause,

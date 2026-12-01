@@ -97,6 +97,8 @@ export interface CheckResult {
   check_id: string
   group: string
   description: string
+  /** Short name shown instead of the description when projecting (ADR-0046). */
+  label?: string
   weight: number
   status: AcademicStatus
   cause: Cause
@@ -214,7 +216,7 @@ function validateArtifact(value: unknown): void {
   for(const [i,v] of checks.entries()) {
    const c=object(v,`${at}.checks`),where=`${at}/check:${String(c.check_id)}`,weight=number(c.weight,`${where}.weight`)
    if(c.check_id!==ids[i]) bad(where,'id u orden distintos al PLAN')
-   text(c.group,`${where}.group`);text(c.description,`${where}.description`)
+   text(c.group,`${where}.group`);text(c.description,`${where}.description`);if(c.label!==undefined) text(c.label,`${where}.label`,true)
    if(weights.has(ids[i]) && weights.get(ids[i])!==weight) bad(where,'pesos distintos entre alumnos');weights.set(ids[i],weight)
    sum+=weight;statusCause(c,where)
    if(weight>0) {weighted++;if(c.status==='UNEVALUATED') unseen++}

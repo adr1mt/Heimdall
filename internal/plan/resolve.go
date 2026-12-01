@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"heimdall/internal/model"
 )
@@ -83,6 +84,7 @@ type ResolvedCheck struct {
 	ID          string
 	Group       string
 	Description string
+	Label       string // empty when the exam gives none (ADR-0046)
 	Weight      float64
 	Timeout     time.Duration
 
@@ -222,6 +224,10 @@ func validateExam(exam *Exam, errs *[]error) []Check {
 				*errs = append(*errs, errf(check.Line, "%s", err))
 			}
 
+			if err := validateLabel(check); err != nil {
+				*errs = append(*errs, errf(check.Line, "%s", err))
+			}
+
 			// 2. id duplicated or missing.
 			switch {
 			case check.ID == "":
@@ -319,6 +325,40 @@ func validateExam(exam *Exam, errs *[]error) []Check {
 		*errs = append(*errs, errf(1, "defaults.weight debe ser finito y no negativo"))
 	}
 	return checks
+}
+
+// MaxLabel is the longest short name a check may carry, in characters.
+const MaxLabel = 40
+
+// validateLabel checks the short name of the projection (ADR-0046): one line,
+// no surrounding spaces, at most MaxLabel characters and no ${...}. It is
+// shown as written, never substituted, so a reference could only leak.
+func validateLabel(c Check) error {
+	if c.Label == nil {
+		return nil
+	}
+	label := *c.Label
+	switch {
+	case strings.TrimSpace(label) == "":
+		return fmt.Errorf("el label de %q está vacío: quítalo o escribe un nombre corto", c.ID)
+	case strings.ContainsAny(label, "\r\n"):
+		return fmt.Errorf("el label de %q ocupa más de una línea", c.ID)
+	case strings.TrimSpace(label) != label:
+		return fmt.Errorf("el label de %q empieza o termina con espacios", c.ID)
+	case utf8.RuneCountInString(label) > MaxLabel:
+		return fmt.Errorf("el label de %q tiene %d caracteres y el máximo es %d",
+			c.ID, utf8.RuneCountInString(label), MaxLabel)
+	case strings.Contains(label, "${"):
+		return fmt.Errorf("el label de %q no puede llevar referencias ${...}: se muestra tal cual", c.ID)
+	}
+	return nil
+}
+
+func labelOf(c Check) string {
+	if c.Label == nil {
+		return ""
+	}
+	return *c.Label
 }
 
 func countAssertions(c Check) int {
@@ -478,6 +518,7 @@ func resolveCheck(check Check, sc scope, exam *Exam) (ResolvedCheck, error) {
 		ID:          check.ID,
 		Description: check.Description,
 		Weight:      *check.Weight,
+		Label:       labelOf(check),
 		Timeout:     time.Duration(*check.Timeout),
 		Host:        check.On,
 		ExitCode:    check.ExitCode,

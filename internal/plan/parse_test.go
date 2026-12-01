@@ -83,19 +83,20 @@ func TestParseExamExample(t *testing.T) {
 					{
 						ID: "dns-registro-alumno", On: "host1", Line: 48,
 						Description: "El alumno tiene su registro A en la zona directa",
+						Label:       s("Registro A propio"),
 						Weight:      f(1), Timeout: d(20 * time.Second),
 						Cmd:      []string{"cat", "/etc/bind/forward.examen.local"},
 						Contains: s("${student.subdominio}"),
 					},
 					{
-						ID: "dns-sin-recursion-abierta", On: "host1", Line: 54,
+						ID: "dns-sin-recursion-abierta", On: "host1", Line: 55,
 						Description: "No se permite recursión desde cualquier origen",
 						Weight:      f(1), Timeout: d(20 * time.Second),
 						Cmd:         []string{"cat", "/etc/bind/named.conf.options"},
 						NotContains: s("allow-recursion { any; }"),
 					},
 					{
-						ID: "dns-activo", On: "host1", Line: 60,
+						ID: "dns-activo", On: "host1", Line: 61,
 						Description: "named responde",
 						Weight:      f(1), Timeout: d(10 * time.Second),
 						Cmd:    []string{"dig", "+short", "+time=3", "@127.0.0.1", "pc1.examen.local"},
@@ -107,14 +108,14 @@ func TestParseExamExample(t *testing.T) {
 				Name: "Cuestionario",
 				Checks: []Check{
 					{
-						ID: "q-puerto-https", Line: 69,
+						ID: "q-puerto-https", Line: 70,
 						Description: "Puerto por defecto de HTTPS",
 						Weight:      f(1), Timeout: d(20 * time.Second),
 						Value:  "${student.p1}",
 						Equals: s("443"),
 					},
 					{
-						ID: "q-mascara-24", Line: 74,
+						ID: "q-mascara-24", Line: 75,
 						Description: "Máscara /24 en decimal",
 						Weight:      f(1), Timeout: d(20 * time.Second),
 						Value:  "${student.p3}",

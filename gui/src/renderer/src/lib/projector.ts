@@ -61,3 +61,17 @@ export function maskerFor(on: boolean, literals: string[]): (text: string) => st
   if (!on) return (text) => text
   return (text) => maskMachines(text, literals)
 }
+
+/**
+ * The wording of a check in front of the class (ADR-0046): its short name when
+ * the exam gives one, because the description of an exam check can give the
+ * answer away; its description otherwise.
+ */
+export function projectedWording(check: { description: string; label?: string }): string {
+  return check.label || check.description
+}
+
+/** The wording on screen: the projected one in projector mode, the description otherwise. */
+export function checkWording(check: { description: string; label?: string }, projector: boolean): string {
+  return projector ? projectedWording(check) : check.description
+}

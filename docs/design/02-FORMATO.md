@@ -28,6 +28,7 @@ Derivadas de E1 y E2 (`01-TRADUCCION-EXAMENES.md`), no de un catálogo teórico.
 | M-13 | `timeout` por comprobación (opcional, con valor por defecto) | C-3 |
 | M-14 | Valores por defecto del examen (`defaults:`) para peso, timeout y sudo | Evita repetir 16 veces lo mismo |
 | M-15 | `sudo: true` por comprobación: el comando se ejecuta como administrador con la contraseña de la clase | Kea 3 en Ubuntu 26.04 deja `/etc/kea` solo a root; `nft list ruleset` también (ADR-0032) |
+| M-16 | `label` opcional: nombre corto que la proyección muestra en lugar de `description` | Una descripción de examen da la respuesta al aula (ADR-0046) |
 
 Y **nada más**. No hay `if`, ni bucles, ni expresiones, ni inclusión de ficheros
 en el MVP.
@@ -147,6 +148,7 @@ groups:
 
       - id: dns-registro-alumno
         description: "El alumno tiene su registro A en la zona directa"
+        label: "Registro A propio"
         on: host1
         cmd: ["cat", "/etc/bind/forward.examen.local"]
         contains: "${student.subdominio}"
@@ -178,12 +180,28 @@ groups:
 ```
 
 En Ubuntu 26.04 con Kea 3, `/etc/kea` solo lo lee root: las dos comprobaciones
-de `kea-dhcp4.conf` llevarían `sudo: true` (§3.1).
+de `kea-dhcp4.conf` llevarían `sudo: true` (§3.2).
 
 Peso total del ejemplo: 11. Idéntico para todos los alumnos, calculable sin
 encender nada.
 
-### 3.1 `sudo`
+### 3.1 `label`
+
+```yaml
+      - id: dns-escucha
+        description: "BIND escucha en la interfaz interna"
+        label: "Escucha de BIND"
+```
+
+- Opcional. Es el nombre corto que la proyección enseña al aula en lugar de
+  `description`, que en un examen puede dar la respuesta (ADR-0046). En la
+  pantalla del profesor sigue viéndose la descripción.
+- Una línea, sin espacios al principio ni al final, no vacío y con **40
+  caracteres como máximo**.
+- No admite referencias `${...}`: se muestra tal cual.
+- Sin `label`, la proyección muestra la descripción, como siempre.
+
+### 3.2 `sudo`
 
 ```yaml
       - id: kea-subnet
@@ -286,6 +304,8 @@ inválida** (F-02, F-06, C-14):
 9. Inventario sin alumnos evaluables.
 10. `sudo` que no es `true`/`false`, `sudo: true` en una comprobación sin `cmd:`,
     o `sudo: true` en un host sin `password_ref` para algún alumno.
+11. `label` vacío, de más de 40 caracteres, de varias líneas, con espacios al
+    principio o al final, o con una referencia `${...}`.
 
 Cuando todo pasa, el PLAN publica: número de comprobaciones, peso total, hash
 del examen, hash del inventario y lista de alumnos. Ese número es el que la GUI

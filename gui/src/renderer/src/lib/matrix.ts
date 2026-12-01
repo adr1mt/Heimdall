@@ -15,6 +15,8 @@ import type { CheckResult, StudentResult } from '../../../shared/artifact'
 export interface MatrixRow {
   checkId: string
   description: string
+  /** Short name for the projector (ADR-0046); absent when the exam gives none. */
+  label?: string
   group: string
   weight: number
   /** One cell per student, in the same order as `students`. Null: no result. */
@@ -51,6 +53,7 @@ export function buildMatrix(
       return {
         checkId,
         description: first.description,
+        ...(first.label ? { label: first.label } : {}),
         group: first.group,
         weight: first.weight,
         cells: byStudent.map((checks) => checks.get(checkId) ?? null)

@@ -47,6 +47,7 @@ groups:
 
       - id: dns-registro-alumno
         description: "El alumno tiene su registro A en la zona directa"
+        label: "Registro A propio"
         on: host1
         cmd: ["cat", "/etc/bind/forward.examen.local"]
         contains: "${student.subdominio}"

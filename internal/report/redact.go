@@ -64,6 +64,7 @@ func redact(run *model.RunResult, secrets []string) (*model.RunResult, int, erro
 			c := &st.Checks[j]
 			scrub(&c.Group)
 			scrub(&c.Description)
+			scrub(&c.Label)
 			scrub(&c.Detail)
 			if e := c.Execution; e != nil {
 				scrub(&e.Host)

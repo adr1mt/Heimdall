@@ -61,6 +61,25 @@ describe('instantánea de la proyección remota', () => {
     expect(JSON.stringify(snap)).not.toContain('Bea')
   })
 
+  it('con label, la fila lleva solo el nombre corto y la descripción no viaja (ADR-0046)', () => {
+    const run = classRun()
+    for (const s of run.students) s.checks = s.checks.map((c) => ({ ...c, description: 'BIND no escolta a puigcastellar1', label: 'Escucha de BIND' }))
+    const snap = projectionSnapshot(run, null, [], scaleOf('10'), null)
+    expect(snap.checks.map((c) => c.description)).toEqual(['Escucha de BIND'])
+    const text = JSON.stringify(snap)
+    expect(text).not.toContain('puigcastellar1')
+    expect(text).not.toContain('BIND no escolta')
+    expect(JSON.stringify(cleanSnapshot(snap))).not.toContain('puigcastellar1')
+  })
+
+  it('sin label, la instantánea es la de siempre', () => {
+    const run = classRun()
+    const before = projectionSnapshot(run, null, [], scaleOf('10'), null)
+    expect(before.checks[0].description).toContain('ping')
+    expect(Object.keys(before.checks[0]).sort()).toEqual(['description', 'weight'])
+    expect(JSON.stringify(before)).not.toContain('label":"Escucha')
+  })
+
   it('el proceso principal descarta cualquier campo fuera de la lista blanca', () => {
     const clean = cleanSnapshot({ title: 't', max: '10', extra: 'x', checks: [{ description: 'd', weight: 1, command: 'ssh' }],
       students: [{ name: 'A', grade: '5', label: 'l', tone: 'evil', cells: ['PASS', 'host'], address: '1.2.3.4' }] })
