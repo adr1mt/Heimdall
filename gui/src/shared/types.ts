@@ -1,3 +1,4 @@
+import type { ProjectionSnapshot, ProjectionStatus } from './projection'
 // Types that cross the IPC boundary. The evaluation model itself lives in
 // events.ts, which follows docs/design/09-CONTRATO-GUI.md.
 
@@ -102,6 +103,14 @@ export interface UpdateStatus {
 }
 
 export interface HeimdallApi {
+  projectionStart: () => Promise<ProjectionStatus>
+  projectionStop: () => Promise<ProjectionStatus>
+  projectionGet: () => Promise<ProjectionStatus>
+  /** The whitelisted snapshot; the main process cleans it again before serving it. */
+  projectionPush: (snapshot: ProjectionSnapshot) => void
+  projectionDecide: (id: string, allow: boolean, remember: boolean) => Promise<ProjectionStatus>
+  projectionForget: (id: string) => Promise<ProjectionStatus>
+  onProjectionStatus: (listener: (status: ProjectionStatus) => void) => () => void
   getUpdateStatus: () => Promise<UpdateStatus>
   checkForUpdates: () => Promise<void>
   onUpdateStatus: (listener: (status: UpdateStatus) => void) => () => void

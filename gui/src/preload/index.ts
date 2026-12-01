@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { IPC } from '../shared/ipc'
+import type { ProjectionStatus } from '../shared/projection'
 import type { EngineEvent } from '../shared/events'
 import type { HeimdallApi, RunClosed, RunRequest, UpdateStatus } from '../shared/types'
 
@@ -17,6 +18,13 @@ function subscribe<T>(channel: string, listener: (payload: T) => void): () => vo
 }
 
 const api: HeimdallApi = {
+  projectionStart: () => ipcRenderer.invoke(IPC.projectionStart),
+  projectionStop: () => ipcRenderer.invoke(IPC.projectionStop),
+  projectionGet: () => ipcRenderer.invoke(IPC.projectionGet),
+  projectionPush: (snapshot) => ipcRenderer.send(IPC.projectionPush, snapshot),
+  projectionDecide: (id, allow, remember) => ipcRenderer.invoke(IPC.projectionDecide, id, allow, remember),
+  projectionForget: (id) => ipcRenderer.invoke(IPC.projectionForget, id),
+  onProjectionStatus: (listener) => subscribe<ProjectionStatus>(IPC.projectionStatus, listener),
   detectEngine: () => ipcRenderer.invoke(IPC.detectEngine),
   getEnginePath: () => ipcRenderer.invoke(IPC.getEnginePath),
   setEnginePath: (path) => ipcRenderer.invoke(IPC.setEnginePath, path),

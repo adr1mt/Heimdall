@@ -37,6 +37,13 @@ export const IPC = {
   listClasses: 'classes:list',
   saveClasses: 'classes:save',
   recoverClasses: 'classes:recover',
+  projectionStart: 'projection:start',
+  projectionStop: 'projection:stop',
+  projectionGet: 'projection:get',
+  projectionPush: 'projection:push',
+  projectionDecide: 'projection:decide',
+  projectionForget: 'projection:forget',
+  projectionStatus: 'projection:status',
   // Pushed from the main process while a run is alive.
   runEvent: 'run:event',
   runClosed: 'run:closed',

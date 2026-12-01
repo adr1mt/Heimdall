@@ -1203,3 +1203,7 @@ de implementarse. Escala UI única persistida 80–120 %, ahora incluyendo Monac
 ## T229 · YAML en inglés (2026-11-06)
 
 El usuario descarta la compatibilidad española. ADR-0042 fija las claves y referencias inglesas tanto para el examen como para el inventario. Los nombres de archivo y la revisión del documento conservan su significado.
+
+## T236 · Proyección remota (2026-12-01)
+
+ADR-0045: servidor HTTP propio de la GUI, apagado por defecto, con permiso por equipo, como mucho 3 peticiones pendientes y una instantánea de lista blanca construida en el portátil.

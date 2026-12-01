@@ -3,6 +3,7 @@ import { zoomAction } from '../shared/ui-zoom'
 import { join } from 'node:path'
 import { allowQuit, guardClose } from './close-guard'
 import { registerIpc, isRunActive, finishCorrections } from './ipc'
+import { registerProjectionIpc } from './projection-ipc'
 import { hasPendingBackups } from './backup'
 import { applyPendingUpdate, registerUpdateIpc, startUpdates } from './update-service'
 
@@ -145,6 +146,7 @@ app.whenReady().then(() => {
   registerCsp()
   registerIpc()
   registerUpdateIpc()
+  registerProjectionIpc()
   createWindow()
 
   app.on('activate', () => {

@@ -55,6 +55,7 @@ import {
 } from '@/lib/results'
 import { MoodleExportButton } from '@/components/MoodleExport'
 import { ReportsButton } from '@/components/ReportsButton'
+import { RemoteProjectionButton } from '@/components/RemoteProjection'
 import { useExamRecord } from '@/stores/exam-record'
 import { FinalGrades, ExamSessionActions } from '@/components/ExamSession'
 import { useBoundExam, useSessionGrade } from '@/lib/use-session-grade'
@@ -297,6 +298,7 @@ export default function ResultsView() {
               </SegmentedItem>
             </Segmented>
             {!projector && <ExportButton />}
+            {!projector && <RemoteProjectionButton />}
             <details className="results-options" name="results-options">
               <summary className="results-option-trigger" aria-label="Más opciones de resultados" title="Más opciones">
                 <MoreVertical className="h-5 w-5" aria-hidden="true" />

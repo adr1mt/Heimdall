@@ -32,6 +32,7 @@ import { startCorrection } from './lib/start-run'
 import { t } from './i18n/es'
 import logo from './assets/logo.png'
 import { ConfirmDialog } from '@/components/ui'
+import { RemoteProjectionHost } from '@/components/RemoteProjection'
 import { zoomAction } from '../../shared/ui-zoom'
 
 const HomeView = lazy(() => import('./routes/Home'))
@@ -266,6 +267,7 @@ function AppBody() {
 
   return (
     <div className="flex h-full w-full overflow-hidden">
+      <RemoteProjectionHost />
       <ConfirmDialog open={pendingNavigation!==null} title="Hay cambios sin guardar" confirmLabel="Descartar y salir" onCancel={()=>useApp.getState().resolveNavigation(false)} onConfirm={()=>useApp.getState().resolveNavigation(true)}>
         El borrador del examen no se ha guardado. Puedes volver al editor o descartarlo para salir.
       </ConfirmDialog>

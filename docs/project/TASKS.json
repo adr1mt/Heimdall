@@ -5538,6 +5538,37 @@
       "tests": [
         "Pruebas específicas de los criterios y suites de las áreas afectadas."
       ]
+    },
+    {
+      "id": "T236",
+      "title": "Proyectar la matriz en otro equipo de la red",
+      "phase": 9,
+      "status": "DONE",
+      "priority": "P1",
+      "depends_on": [],
+      "goal": "Ver la matriz en directo desde el navegador del PC del aula sin instalar Heimdall, con permiso explícito del profesor.",
+      "scope": [
+        "Interruptor apagado por defecto, dirección grande y copiar.",
+        "Aviso Permitir/Rechazar con Recordar este equipo; olvidar recordados.",
+        "Instantánea de lista blanca construida en el portátil; ocultos fuera.",
+        "Límite de peticiones pendientes; apagar corta todo.",
+        "ADR-0045."
+      ],
+      "acceptance": [
+        "Sin permiso, ninguna ruta devuelve datos de la matriz.",
+        "La instantánea no contiene IPs, hosts, usuarios, comandos, salidas ni avisos, ni alumnos ocultos.",
+        "Más de 3 pendientes o 2 de la misma IP reciben 429 sin nuevo aviso.",
+        "Al apagar, el puerto se cierra y un permiso no recordado deja de valer.",
+        "Un equipo recordado vuelve a entrar sin aviso y deja de entrar al olvidarlo.",
+        "Host distinto del anunciado: 421."
+      ],
+      "out_of_scope": [
+        "HTTPS, configurar cortafuegos, publicación."
+      ],
+      "tests": [
+        "gui/tests/remote-projection.test.ts",
+        "npm test, typecheck"
+      ]
     }
   ]
 }

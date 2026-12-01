@@ -1,0 +1,145 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { request } from 'node:http'
+import { mkdtempSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { validRun } from './fixtures/valid-run'
+import { projectionSnapshot } from '../src/renderer/src/lib/remote-projection'
+import { scaleOf } from '../src/renderer/src/lib/scale'
+import { cleanSnapshot, MAX_PENDING } from '../src/shared/projection'
+import { ProjectionServer } from '../src/main/projection'
+import type { RunResult } from '../src/shared/artifact'
+
+function classRun(): RunResult {
+  const run = validRun()
+  const base = run.students[0]
+  const make = (id: string, name: string, n: number) => ({
+    ...base, student_id: id, name,
+    checks: base.checks.map((c) => ({
+      ...c, description: 'ping 10.0.0.9 desde alu' + n + '.aula',
+      execution: { ...c.execution!, host: `alu${n}.aula`, address: `192.168.50.${n}`, user: 'alumno', command: ['ssh', `192.168.50.${n}`], stdout: { ...c.execution!.stdout, text: 'SALIDA-SECRETA' } }
+    }))
+  })
+  return { ...run, exam: { ...run.exam, path: '/home/profe/examen-redes.yaml' }, students: [make('a', 'Ana Ficticia', 1), make('b', 'Bea Ficticia', 2)], warnings: [{ code: 'HOST_KEY_ACCEPTED', message: 'huella 192.168.50.1' }] } as RunResult
+}
+
+describe('instantánea de la proyección remota', () => {
+  it('solo lleva nombres, comprobaciones, estados y notas', () => {
+    const snap = projectionSnapshot(classRun(), null, [], scaleOf('10'))
+    const text = JSON.stringify(snap)
+    for (const leak of ['192.168', '10.0.0.9', 'alu1.aula', 'alumno', 'ssh', 'SALIDA-SECRETA', 'huella', '/home/profe'])
+      expect(text).not.toContain(leak)
+    expect(snap.title).toBe('examen-redes')
+    expect(snap.students.map((s) => s.name)).toEqual(['Ana', 'Bea'])
+    expect(snap.students[0].cells).toEqual(['PASS'])
+    expect(snap.students[0].grade).not.toBe('')
+  })
+
+  it('deja fuera a los alumnos ocultos', () => {
+    const snap = projectionSnapshot(classRun(), null, ['b'], scaleOf('10'))
+    expect(snap.students.map((s) => s.name)).toEqual(['Ana'])
+    expect(JSON.stringify(snap)).not.toContain('Bea')
+  })
+
+  it('el proceso principal descarta cualquier campo fuera de la lista blanca', () => {
+    const clean = cleanSnapshot({ title: 't', max: '10', extra: 'x', checks: [{ description: 'd', weight: 1, command: 'ssh' }],
+      students: [{ name: 'A', grade: '5', label: 'l', tone: 'evil', cells: ['PASS', 'host'], address: '1.2.3.4' }] })
+    expect(JSON.stringify(clean)).not.toMatch(/extra|ssh|1\.2\.3\.4|evil|host/)
+    expect(clean?.students[0].cells).toEqual(['PASS'])
+  })
+})
+
+interface Reply { status: number; body: string; cookie: string | null }
+
+function get(port: number, path: string, opts: { cookie?: string | null; host?: string; ip?: string } = {}): Promise<Reply> {
+  return new Promise((resolve, reject) => {
+    const req = request({ host: '127.0.0.1', port, path, localAddress: opts.ip, headers: {
+      host: opts.host ?? `127.0.0.1:${port}`, 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0',
+      ...(opts.cookie ? { cookie: opts.cookie } : {}) } }, (res) => {
+      let body = ''
+      res.on('data', (d) => (body += d))
+      res.on('end', () => resolve({ status: res.statusCode ?? 0, body, cookie: res.headers['set-cookie']?.[0]?.split(';')[0] ?? null }))
+    })
+    req.on('error', reject)
+    req.end()
+  })
+}
+
+describe('servidor de proyección remota', () => {
+  let server: ProjectionServer | null = null
+  afterEach(async () => { await server?.stop(); server = null })
+
+  async function open(dir = mkdtempSync(join(tmpdir(), 'proj-'))): Promise<{ s: ProjectionServer; port: number; dir: string }> {
+    const s = new ProjectionServer(join(dir, 'devices.json'), () => {}, () => '127.0.0.1', 0)
+    server = s
+    const status = await s.start()
+    expect(status.on).toBe(true)
+    const port = Number(status.url!.split(':').pop())
+    s.push(projectionSnapshot(classRun(), null, [], scaleOf('10')))
+    return { s, port, dir }
+  }
+
+  it('está apagado por defecto y no da datos sin permiso', async () => {
+    const s = new ProjectionServer(join(mkdtempSync(join(tmpdir(), 'proj-')), 'd.json'), () => {}, () => '127.0.0.1', 0)
+    expect(s.status().on).toBe(false)
+    const { s: on, port } = await open()
+    const first = await get(port, '/state')
+    expect(first.status).toBe(202)
+    expect(first.body).not.toContain('Ana')
+    expect((await get(port, '/state', { cookie: first.cookie })).body).not.toContain('Ana')
+    expect(on.status().requests).toHaveLength(1)
+    expect(on.status().requests[0]).toMatchObject({ ip: '127.0.0.1', browser: 'Firefox en Linux' })
+  })
+
+  it('permitir da la matriz; rechazar da 403', async () => {
+    const { s, port } = await open()
+    const a = await get(port, '/state')
+    s.decide(s.status().requests[0].id, true, false)
+    const ok = await get(port, '/state', { cookie: a.cookie })
+    expect(ok.status).toBe(200)
+    expect(ok.body).toContain('Ana')
+    const b = await get(port, '/state', { ip: '127.0.0.2' })
+    s.decide(s.status().requests[0].id, false, false)
+    expect((await get(port, '/state', { cookie: b.cookie, ip: '127.0.0.2' })).status).toBe(403)
+  })
+
+  it('limita las peticiones pendientes: una por IP y como mucho tres', async () => {
+    const { s, port } = await open()
+    expect((await get(port, '/state')).status).toBe(202)
+    expect((await get(port, '/state')).status).toBe(429)
+    for (let i = 2; i <= MAX_PENDING; i++) expect((await get(port, '/state', { ip: `127.0.0.${i}` })).status).toBe(202)
+    expect((await get(port, '/state', { ip: '127.0.0.9' })).status).toBe(429)
+    expect(s.status().requests).toHaveLength(MAX_PENDING)
+  })
+
+  it('rechaza una cabecera Host distinta de la anunciada', async () => {
+    const { port } = await open()
+    expect((await get(port, '/state', { host: 'evil.example' })).status).toBe(421)
+  })
+
+  it('apagar cierra el puerto y anula los permisos no recordados', async () => {
+    const { s, port } = await open()
+    const a = await get(port, '/state')
+    s.decide(s.status().requests[0].id, true, false)
+    await s.stop()
+    await expect(get(port, '/state', { cookie: a.cookie })).rejects.toThrow()
+    const again = await s.start()
+    const p2 = Number(again.url!.split(':').pop())
+    expect((await get(p2, '/state', { cookie: a.cookie })).status).toBe(202)
+  })
+
+  it('un equipo recordado vuelve a entrar sin aviso hasta que se olvida', async () => {
+    const { s, port, dir } = await open()
+    const a = await get(port, '/state')
+    s.decide(s.status().requests[0].id, true, true)
+    const token = a.cookie!.split('=')[1]
+    expect(readFileSync(join(dir, 'devices.json'), 'utf-8')).not.toContain(token)
+    await s.stop()
+    const p2 = Number((await s.start()).url!.split(':').pop())
+    s.push(projectionSnapshot(classRun(), null, [], scaleOf('10')))
+    expect((await get(p2, '/state', { cookie: a.cookie })).status).toBe(200)
+    expect(s.status().requests).toHaveLength(0)
+    s.forget(s.status().devices[0].id)
+    expect((await get(p2, '/state', { cookie: a.cookie })).status).toBe(202)
+  })
+})

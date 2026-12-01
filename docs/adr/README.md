@@ -57,3 +57,4 @@ Solo decisiones **cerradas**. Lo que sigue abierto está en
 - [ADR-0043 · Aplicación genérica y criterios propios del examen](0043-aplicacion-generica.md).
 
 - [ADR-0044 · Exámenes declarativos](0044-examen-declarativo.md).
+- [ADR-0045 · Proyección de la matriz en otro equipo de la red](0045-proyeccion-remota.md).
