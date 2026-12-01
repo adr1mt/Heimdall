@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Go 1.26+" src="https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&logoColor=white">
-  <img alt="Versión 2.0.0" src="https://img.shields.io/badge/versi%C3%B3n-2.0.0-blue">
+  <img alt="Versión 2.1.0" src="https://img.shields.io/badge/versi%C3%B3n-2.1.0-blue">
   <img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64-brightgreen?logo=linux&logoColor=white">
 </p>
 
@@ -34,18 +34,18 @@ descanso.
 ## Empezar en cinco pasos
 
 **Instalar.** Descarga el `.deb` o el AppImage de la
-[versión 2.0.0](https://github.com/adr1mt/Heimdall/releases/tag/v2.0.0). Linux de
-64 bits. Para esa descarga, sigue la [guía de uso de 2.0.0](https://github.com/adr1mt/Heimdall/blob/v2.0.0/docs/GUIA.md) y sus [ejemplos de examen en inglés](https://github.com/adr1mt/Heimdall/blob/v2.0.0/README.md#el-examen-qué-es-ese-yaml). El motor de corrección va dentro: no hay nada más que instalar.
+[versión 2.1.0](https://github.com/adr1mt/Heimdall/releases/tag/v2.1.0). Linux de
+64 bits. Para esa descarga, sigue la [guía de uso de 2.1.0](https://github.com/adr1mt/Heimdall/blob/v2.1.0/docs/GUIA.md) y sus [ejemplos de examen en inglés](https://github.com/adr1mt/Heimdall/blob/v2.1.0/README.md#el-examen-qué-es-ese-yaml). El motor de corrección va dentro: no hay nada más que instalar.
 
 ```bash
-sudo apt install ./Heimdall-2.0.0.deb
+sudo apt install ./Heimdall-2.1.0.deb
 ```
 
 Si prefieres el AppImage, dale permiso de ejecución y ábrelo:
 
 ```bash
-chmod +x Heimdall-2.0.0.AppImage
-./Heimdall-2.0.0.AppImage
+chmod +x Heimdall-2.1.0.AppImage
+./Heimdall-2.1.0.AppImage
 ```
 
 El AppImage publicado no necesita `libfuse2`.
@@ -97,7 +97,9 @@ destaca la comprobación con más fallos y calcula la media de las notas finales
 las provisionales no entran en ella.
 
 El **modo proyector** agranda la letra y tapa las IP para enseñar el progreso
-en clase. **Analíticas** te dice quién necesita atención, qué comprobaciones
+en clase. Con **Proyectar** puedes enseñarlo también en el navegador del PC
+del aula, sin instalar nada en él: cada equipo necesita tu permiso y solo
+recibe nombres, comprobaciones, estados y notas. **Analíticas** te dice quién necesita atención, qué comprobaciones
 falla más la clase y cómo se reparten las notas.
 
 ### 5. Entrega las notas
@@ -168,6 +170,8 @@ Lo que hay que saber:
 - `weight` es lo que vale cada comprobación (por defecto, el de `defaults`).
   La nota es la suma de lo aprobado sobre la suma total, y el total es el
   mismo para todos.
+- `label` es un nombre corto (40 caracteres como máximo) que el aula ve al
+  proyectar en lugar de la descripción, por si esta da pistas de la respuesta.
 - `${student.campo}` usa un dato propio de cada alumno que hayas añadido a la
   clase (su subdominio, su puerto…).
 - No hay expresiones regulares, bucles ni condicionales. Las contraseñas nunca
@@ -240,7 +244,7 @@ y su [impresión en PDF](docs/reviews/evidence/T193/corto.pdf), con datos fictic
 
 ## Estado
 
-**Versión 2.0.0**: completa y empaquetada en `.deb` y AppImage con el motor
+**Versión 2.1.0**: completa y empaquetada en `.deb` y AppImage con el motor
 dentro. Queda pendiente corregir con ella un examen real de aula de principio
 a fin.
 

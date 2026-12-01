@@ -3,7 +3,7 @@
 Para el profesor que va a corregir con Heimdall. No hace falta programar ni
 saber Go. Del cero a la primera nota, en unos veinte minutos.
 
-Esta guía describe Heimdall 2.0.0. Si vienes de 1.0.2, adapta las claves del YAML del examen y del inventario al inglés y valida el examen antes de corregir.
+Esta guía describe Heimdall 2.1.0. Si vienes de 1.0.2, adapta las claves del YAML del examen y del inventario al inglés y valida el examen antes de corregir.
 
 ---
 
@@ -34,17 +34,17 @@ Nada más: el motor de corrección viaja dentro de la aplicación.
 ## 3. Instalar
 
 Descarga uno de los dos paquetes de la
-[versión 2.0.0](https://github.com/adr1mt/Heimdall/releases/tag/v2.0.0):
+[versión 2.1.0](https://github.com/adr1mt/Heimdall/releases/tag/v2.1.0):
 
 ```bash
-sudo apt install ./Heimdall-2.0.0.deb
+sudo apt install ./Heimdall-2.1.0.deb
 ```
 
 o, si prefieres no instalar nada:
 
 ```bash
-chmod +x Heimdall-2.0.0.AppImage
-./Heimdall-2.0.0.AppImage
+chmod +x Heimdall-2.1.0.AppImage
+./Heimdall-2.1.0.AppImage
 ```
 
 Desde el repositorio clonado, `make gui-dist` construye los dos
@@ -307,6 +307,24 @@ También puedes enfocarla con Tab y usar ← / →; Inicio o doble clic recupera
 el ancho automático. El ajuste se conserva al cambiar de vista y corregir
 la misma clase. Las descripciones admiten dos líneas y su texto completo
 sigue en la ayuda y en el detalle.
+
+Si el PC del aula no tiene Heimdall, puedes proyectar desde su navegador. En
+**Resultados**, pulsa **Proyectar** y activa **Proyectar en otro equipo**.
+Heimdall muestra una dirección, por ejemplo `http://192.168.1.20:8473`: ábrela
+en el navegador del PC del aula. Cada vez que un equipo la abre, tu portátil
+pregunta si lo dejas ver, y puedes marcar **Recordar este equipo** para que no
+vuelva a preguntar. Los equipos recordados se pueden olvidar desde el mismo
+panel.
+
+La página remota se adapta a la pantalla, se actualiza cada dos segundos y
+enseña el reloj de la próxima corrección del modo examen. Solo viajan nombres
+de alumno, comprobaciones, estados y notas: nunca IP, usuarios, comandos ni
+salidas. Los alumnos ocultos no aparecen. Si una descripción da pistas de la
+respuesta, ponle a la comprobación un nombre corto con `label` (40 caracteres
+como máximo): el aula verá ese nombre y tú seguirás viendo la descripción.
+Al desactivar **Proyectar en otro equipo** la página deja de verse. Si no
+carga, revisa que los dos equipos estén en la misma red y que el cortafuegos
+del portátil deje pasar el puerto 8473.
 
 Mientras se corrige, se mantienen las últimas notas validadas. La franja azul
 de modo examen reúne el reloj, Pausar/Reanudar y Finalizar examen. El reloj
