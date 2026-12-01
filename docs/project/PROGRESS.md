@@ -3,7 +3,7 @@
 **Actualizado**: 2026-12-01 · **Fase**: 9 — Endurecimiento y publicación
 
 ## Última sesión
-**T240:** la proyección remota usa una cabecera clara, cuenta atrás visible e iconos sin fondo en la matriz. En Chromium caben 15 alumnos y 35 comprobaciones a 1920 × 1080 con todos en cero y con resultados mixtos. Cabeceras y notas fijas verificadas al desplazar. [Pruebas](../../gui/tests/projection-page.test.ts).
+**T240:** la proyección remota usa una cabecera clara, cuenta atrás visible e iconos compactos con fondo suave. En Chromium caben 15 alumnos y 35 comprobaciones a 1920 × 1080 con todos en cero y con resultados mixtos. Cabeceras y notas fijas verificadas al desplazar. [Pruebas](../../gui/tests/projection-page.test.ts).
 **T238:** cada comprobación puede llevar un nombre corto (`label`, máx. 40 caracteres) que la proyección enseña en lugar de la descripción. [Decisión](../adr/0046-nombre-corto-de-comprobacion.md).
 **T236:** proyectar la matriz en el navegador de otro equipo de la wifi, con permiso del profesor y lista blanca de datos. [Decisión](../adr/0045-proyeccion-remota.md). Probada en un PC real de la red; sin probar aún en la app instalada.
 **T237:** página de proyección para proyector: encaja en pantalla, colores sólidos, nota arriba, indicador en directo, aguanta cortes de 30 s, leyenda y título proyecto · clase. Aspecto de Heimdall GUI con resaltado al pasar el ratón. **T239:** reloj de próxima vuelta del modo examen.

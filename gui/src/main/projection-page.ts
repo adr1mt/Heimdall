@@ -63,17 +63,17 @@ tbody .check{font-size:clamp(16px,calc(var(--row-height) - 7px),20px);font-weigh
 .c,.k{
   display:inline-grid;place-items:center;vertical-align:middle;
   width:1.45em;height:1em;border-radius:4px;
-  color:var(--state-ink);font-weight:700;line-height:1
+  background:var(--state-bg);color:var(--state-ink);font-weight:700;line-height:1
 }
 .c{display:grid;margin-inline:auto;font-size:clamp(19px,calc(var(--row-height) - 4px),26px);line-height:.95}
-.k{font-size:19px;height:1.18em;margin-right:.35em;background:var(--state-bg)}
+.k{font-size:19px;height:1.18em;margin-right:.35em}
 .PASS{--state-ink:var(--pass);--state-bg:var(--pass-bg);--flash:var(--flash-pass)}
 .FAIL{--state-ink:var(--fail);--state-bg:var(--fail-bg);--flash:var(--flash-fail)}
 .UNEVALUATED{--state-ink:var(--technical);--state-bg:var(--technical-bg);--flash:var(--flash-technical)}
 .EMPTY{--state-ink:var(--empty);--state-bg:var(--empty-bg);--flash:var(--flash-empty)}
 .c.on{outline:2px solid var(--focus);outline-offset:1px}
 .c.changed{animation:result-change 1.4s ease-out}
-@keyframes result-change{0%,30%{background:var(--flash);color:var(--paper)}100%{background:transparent;color:var(--state-ink)}}
+@keyframes result-change{0%,30%{background:var(--flash);color:var(--paper)}100%{background:var(--state-bg);color:var(--state-ink)}}
 #m tr.hr>*,#m .hc{background:var(--cross)}
 #m tr.hr>.check{box-shadow:inset 3px 0 var(--focus)}
 #m th.name.hc{box-shadow:inset 0 -2px var(--focus)}
