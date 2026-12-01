@@ -310,9 +310,9 @@ La GUI persiste metadatos/referencias y reconstruye mejores notas mediante
 toda la clase sin `--session` para distinguir la mejor nota del estado actual.
 La opción CLI `--session` conserva su comportamiento explícito.
 
-`deliver --file=informe-final-<id>.html --source-dir=<definiciones-conservadas>`
+`deliver --file=informe.html --source-dir=<definiciones-conservadas>`
 rehace el PLAN con esas fuentes y exige el hash del artefacto de origen. La
-identidad SSH sigue siendo la anotada en esa corrección. La bandera de fuentes
-se rechaza para nombres que no sean finales. Los finales se crean sin
-sobrescribir; un archivo regular idéntico hace idempotente el reintento. No se
-alteran el formato de entrada, la respuesta de entrega ni `informe.html`.
+identidad SSH sigue siendo la anotada en esa corrección. Desde ADR-0047 el
+informe final se llama `informe.html` y reemplaza el anterior, como el de cada
+vuelta. Los nombres `informe-final-…`, solo desde la CLI, se siguen creando sin
+sobrescribir. No se alteran el formato de entrada ni la respuesta de entrega.

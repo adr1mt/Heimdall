@@ -95,10 +95,6 @@ func deliverCmd(args []string, stdout, stderr io.Writer) int {
 		return fail("%q no es un nombre de informe: se espera informe.html o informe-<letras, cifras y guiones>.html", *name)
 	}
 
-	if *sourceDir != "" && !strings.HasPrefix(*name, "informe-final-") {
-		return fail("las definiciones conservadas solo se usan para informes finales")
-	}
-
 	run, err := readArtifact(*artifactPath)
 	if err != nil {
 		return fail("%s", err)

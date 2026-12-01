@@ -134,6 +134,7 @@ it('sends each final report with its best-round artifact, persists receipts, and
   stubs.deliver.mockResolvedValueOnce({ file: 'x', students: [{ student_id: 'fake', name: 'Ficticio', delivered: false, reason: 'sin conexión' }] })
   await sendFinalReports(records, record, 'engine', group.password, SCALES.ten)
   expect(stubs.deliver.mock.calls[0][1]).toBe(first.path)
+  expect(stubs.deliver.mock.calls[0][2]).toBe('informe.html')
   const pages = stubs.deliver.mock.calls[0][4]
   expect(Object.keys(pages)).toEqual(['fake'])
   expect(pages.fake).toContain('Informe final'); expect(pages.fake).toContain('Vuelta 1')

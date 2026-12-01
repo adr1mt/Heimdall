@@ -3,6 +3,7 @@
 **Actualizado**: 2026-12-01 · **Fase**: 9 — Endurecimiento y publicación
 
 ## Última sesión
+**Informe final:** se entrega como `informe.html`, sin cifras en el nombre, y reemplaza el anterior. [Decisión](../adr/0047-informe-final-como-informe-html.md).
 **T240:** la proyección remota usa una cabecera clara, cuenta atrás visible e iconos compactos con fondo suave. En Chromium caben 15 alumnos y 35 comprobaciones a 1920 × 1080 con todos en cero y con resultados mixtos. Cabeceras y notas fijas verificadas al desplazar. [Pruebas](../../gui/tests/projection-page.test.ts).
 **T238:** cada comprobación puede llevar un nombre corto (`label`, máx. 40 caracteres) que la proyección enseña en lugar de la descripción. [Decisión](../adr/0046-nombre-corto-de-comprobacion.md).
 **T236:** proyectar la matriz en el navegador de otro equipo de la wifi, con permiso del profesor y lista blanca de datos. [Decisión](../adr/0045-proyeccion-remota.md). Probada en un PC real de la red; sin probar aún en la app instalada.
@@ -12,7 +13,6 @@
 **T228:** actualizaciones publicadas en 1.0.2. [Evidencia](../reviews/evidence/T228/RESULTADOS.md).
 **T229:** YAML de examen e inventario en inglés. Las clases antiguas conservan sus columnas propias.
 El editor permite renombrar las que coinciden con claves del aula antes de corregir.
-Auditoría: 671 pruebas GUI correctas; guías de descarga y desarrollo identificadas.
 [Formato y decisión](../adr/0042-yaml-en-ingles.md). Compilado, pendiente de instalación.
 **T235:** zoom y ayuda desde el editor. [Evidencia](../reviews/evidence/T235/RESULTADOS.md). [Auditoría AutoCheck](../research/AUTOCHECK-2026-11-05.md).
 **T227 terminado:** controles de aula simplificados, ocultación compartida y

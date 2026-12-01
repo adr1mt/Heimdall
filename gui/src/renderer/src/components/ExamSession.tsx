@@ -134,7 +134,7 @@ function FinalReports() {
     <ConfirmDialog open={prompt} title={retrying ? 'Reintentar informes no entregados' : 'Enviar informes a todos'} confirmLabel="Enviar informes" cancelLabel="Cancelar"
       onConfirm={() => void send()} onCancel={() => useExamRecord.setState({ prompt: false })}>
       <p>¿Quieres entregar los informes definitivos? Cada alumno recibirá su mejor nota conseguida.</p>
-      <ReportAccessHelp file={`informe-final-${saved.record.id}.html`} />
+      <ReportAccessHelp />
     </ConfirmDialog>
   </>
 }

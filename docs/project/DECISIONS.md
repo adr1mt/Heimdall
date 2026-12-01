@@ -1211,3 +1211,7 @@ ADR-0045: servidor HTTP propio de la GUI, apagado por defecto, con permiso por e
 ## T238 · Nombre corto para proyectar (2026-12-01)
 
 ADR-0046: clave opcional `label` por comprobación, de una línea y 40 caracteres como máximo, sin `${...}`. La proyección remota y el modo proyector la muestran en lugar de la descripción, que no sale del portátil. Sin `label` el artefacto no cambia. No se toca ADR-0045 ni la página de proyección.
+
+## Nombre del informe final (2026-12-01)
+
+ADR-0047: el informe final se entrega como `informe.html` y reemplaza el anterior, a petición del profesor. `deliver --source-dir` ya no exige el prefijo `informe-final-`; sigue exigiendo el `plan_hash` del artefacto de origen. Sustituye esa parte de ADR-0039.

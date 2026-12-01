@@ -429,5 +429,5 @@ generar los informes. Los originales históricos permanecen intactos.
 
 Para abrir el HTML en Ubuntu Desktop, usa Archivos, pulsa Ctrl+L y abre
 `sftp://USUARIO@SERVIDOR:PUERTO` con tu cuenta SSH. Copia el archivo
-`informe-final-….html` de tu carpeta personal a Descargas y ábrelo con Firefox.
+`informe.html` de tu carpeta personal a Descargas y ábrelo con Firefox.
 No necesitas conexiones entrantes al Desktop ni enlaces públicos.

@@ -4,7 +4,7 @@ import type { ExamRecord } from '../shared/exam-record'
 import type { Delivery } from '../shared/types'
 import type { Scale } from '../renderer/src/lib/scale'
 import { scaleOf } from '../renderer/src/lib/scale'
-import { studentReport } from '../renderer/src/lib/report'
+import { reportFileName, studentReport } from '../renderer/src/lib/report'
 import { readArtifact } from './artifact'
 import { deliverReports } from './deliver'
 import { ExamRecords, digest } from './exam-record'
@@ -15,7 +15,7 @@ export async function sendFinalReports(records: ExamRecords, record: ExamRecord,
   if (record.state !== 'FINALIZED') throw new Error('Finaliza el examen antes de enviar informes definitivos.')
   const { session } = await records.view(record)
   if (!session) throw new Error('No hay vueltas evaluadas para generar informes finales.')
-  const file = `informe-final-${record.id}.html`
+  const file = reportFileName()
   record.reportScale ??= { id: scale.id, passMark: record.passMark }
   const fixedScale = scaleOf(record.reportScale.id, record.reportScale.passMark)
   records.save(record)

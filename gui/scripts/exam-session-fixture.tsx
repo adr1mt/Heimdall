@@ -44,7 +44,7 @@ window.heimdall = { describe: async () => ({ exam: { name: 'Servicios de red · 
        ? { state: 'FAILED', at: saved.record.closedAt!, reason: 'Máquina apagada o sin conexión.' }
        : { state: 'SENT', at: saved.record.closedAt! }
    }
-   return { file: `informe-final-${saved.record.id}.html`, students: saved.session!.students.map(s => ({ student_id: s.student_id, name: s.name, delivered: saved.record.delivery[s.student_id]?.state === 'SENT', reason: s.reason })) }
+   return { file: 'informe.html', students: saved.session!.students.map(s => ({ student_id: s.student_id, name: s.name, delivered: saved.record.delivery[s.student_id]?.state === 'SENT', reason: s.reason })) }
  }
 
 } as unknown as typeof window.heimdall
