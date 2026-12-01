@@ -5720,6 +5720,28 @@
       ],
       "out_of_scope": ["Motor, cálculo de notas, datos proyectados, comunicación y otras vistas."],
       "tests": ["gui/tests/projection-page.test.ts", "Chromium con datos ficticios a 1920×1080, 1366×768, 1280×720 y 1024×768", "npm test, typecheck"]
+    },
+    {
+      "id": "T242",
+      "title": "Abrir la proyección remota por nombre (heimdall.local) además de por IP",
+      "phase": 9,
+      "status": "BLOCKED",
+      "priority": "P2",
+      "depends_on": ["T236"],
+      "goal": "Que la PDI abra la proyección escribiendo un nombre fijo en lugar de la IP del portátil.",
+      "scope": [
+        "Prueba previa en el aula: publicar heimdall.local con avahi-publish hacia la IP de la wifi y abrirlo desde la PDI.",
+        "Si funciona: ADR que amplíe ADR-0045 (cabecera Host aceptada, suplantación del nombre en la wifi, choque entre dos portátiles).",
+        "Publicar el nombre al encender la proyección y retirarlo al apagarla; la IP sigue funcionando."
+      ],
+      "out_of_scope": ["Puerto 80, DNS del centro, dependencias npm nuevas."],
+      "acceptance": [
+        "Desde la PDI del aula, heimdall.local:8473 abre la proyección.",
+        "Con la proyección apagada el nombre deja de resolver.",
+        "Una petición con otro nombre o IP en Host sigue recibiendo 421."
+      ],
+      "tests": ["gui/tests (servidor de proyección)", "Prueba en el aula con la PDI"],
+      "notes": "Bloqueada hasta probar en la wifi del aula: muchas redes de centro filtran mDNS. Avahi y avahi-utils ya están en el portátil del profesor (2026-12-01)."
     }
   ]
 }
