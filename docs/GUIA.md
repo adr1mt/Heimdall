@@ -317,7 +317,10 @@ vuelva a preguntar. Los equipos recordados se pueden olvidar desde el mismo
 panel.
 
 La página remota se adapta a la pantalla, se actualiza cada dos segundos y
-enseña el reloj de la próxima corrección del modo examen. Solo viajan nombres
+enseña el reloj de la próxima corrección del modo examen; mientras corrige,
+dice cuántos alumnos van («8 de 15»). Un alumno con la máquina apagada sale con
+«Equipo no disponible» bajo su nombre. Si el PC del aula pierde la conexión,
+la tabla se sigue viendo con la hora de los últimos datos y el reloj se para. Solo viajan nombres
 de alumno, comprobaciones, estados y notas: nunca IP, usuarios, comandos ni
 salidas. Los alumnos ocultos no aparecen. Si una descripción da pistas de la
 respuesta, ponle a la comprobación un nombre corto con `label` (40 caracteres

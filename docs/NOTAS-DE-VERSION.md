@@ -8,6 +8,10 @@ El número es uno solo para todo el producto: lo dice el fichero `VERSION` de
 la raíz, el motor se sella con él al compilar y la aplicación lo lleva en su
 paquete. `test/version.sh` comprueba que no se separan.
 
+## 2.2.0 — 02-12-2026
+
+La proyección en otro equipo avisa de los equipos apagados, dice cuántos alumnos van en cada vuelta, aguanta mejor los cortes de red y deja de repetir «Provisional» bajo cada nota. [Cambios](releases/2.2.0/NOTAS.md).
+
 ## 2.1.0 — 01-12-2026
 
 Proyección de la matriz de notas en el navegador de otro equipo de la red, nombre corto opcional para cada comprobación e informe final con el nombre `informe.html`. [Cambios](releases/2.1.0/NOTAS.md).
