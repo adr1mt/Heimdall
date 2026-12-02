@@ -3,7 +3,7 @@
 **Actualizado**: 2026-12-02 · **Fase**: 9 — Endurecimiento y publicación
 
 ## Última sesión
-**T250:** Heimdall solo comprueba máquinas. Un examen con `value:` (preguntas sin máquina) ya no se corrige: motor y editor dicen fichero y línea. Las sesiones con comandos conservan su huella. Demo de 15 alumnos rehecha contra `make lab`, con Diego y Marcos sin máquina. [Decisión](../adr/0051-solo-comprobaciones-en-maquinas.md). Entra en la 2.2.0; falta recompilar e instalar.
+**T250:** Heimdall solo comprueba máquinas. Un examen con `value:` (preguntas sin máquina) ya no se corrige: motor y editor dicen fichero y línea. Las sesiones con comandos conservan su huella. Demo de 15 alumnos rehecha contra `make lab`, con Diego y Marcos sin máquina. [Decisión](../adr/0051-solo-comprobaciones-en-maquinas.md). Entra en la 2.2.0, ya instalada (copia previa en `.antes-T250`).
 **T247:** mientras corrige una vuelta, la proyección dice cuántos alumnos van terminados: «8 de 15» en el hueco del reloj. Solo viajan esos dos números. [Decisión](../adr/0049-progreso-de-la-vuelta-en-la-proyeccion.md). [Evidencia](../reviews/evidence/T247/RESULTADOS.md). Sin probar en la app instalada.
 **T249:** filtro de cuestionario para «Equipo no disponible»; retirado por T250.
 **T248:** la proyección ya no repite «Provisional» bajo cada nota; lo dice una vez el título de la fila.
@@ -57,4 +57,4 @@ por alumno, sin afectar notas por SSH. Exportación CSV/Moodle conservada.
 T246 (prueba en la pizarra, la hace Adrià) READY, de la auditoría UX del 1 de diciembre. Nombres anónimos descartados.
 T231 y T234 READY; T023 y T186 siguen READY. T243 espera la lista de exámenes que faltan.
 T223/T224/T225 instalados (T226); T227, T229 y T235 compilados, pendientes de instalación.
-2.2.0 preparada y compilada el 2 de diciembre (T244, T245, T247, T248): instalada en el portátil de Adrià (copia previa en ~/Aplicaciones/Heimdall); sin publicar, README aún en 2.1.0. T250 entra en la 2.2.0: hay que recompilar y reinstalar (con permiso de Adrià).
+2.2.0 preparada y compilada el 2 de diciembre (T244, T245, T247, T248): instalada en el portátil de Adrià (copia previa en ~/Aplicaciones/Heimdall); sin publicar, README aún en 2.1.0. Reinstalada con T250 el mismo día; app sin abrir aún.
