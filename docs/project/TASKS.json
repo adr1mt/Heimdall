@@ -5827,7 +5827,7 @@
       "id": "T247",
       "title": "Proyección: progreso de la vuelta en curso",
       "phase": 9,
-      "status": "READY",
+      "status": "DONE",
       "priority": "P2",
       "depends_on": ["T240"],
       "goal": "Que la clase sepa cuánto falta de la vuelta en curso sin preguntar al profesor.",
@@ -5842,7 +5842,7 @@
       ],
       "out_of_scope": ["Motor, cálculo de notas, nombres anónimos (descartado por Adrià el 2026-12-02)."],
       "tests": ["gui/tests/projection-page.test.ts", "gui/tests/remote-projection.test.ts", "Chromium con datos ficticios a 1920×1080", "npm test, typecheck"],
-      "notes": "Separada de T245 el 2026-12-02. Toca el contrato de datos proyectados: tarea sola, commit propio. El progreso ya existe en la GUI (estado de la ejecución, contador de alumnos terminados)."
+      "notes": "Separada de T245 el 2026-12-02. Toca el contrato de datos proyectados: tarea sola, commit propio. El progreso ya existe en la GUI (estado de la ejecución, contador de alumnos terminados). Hecha el 2026-12-02; decisión en ADR-0049 y evidencia en docs/reviews/evidence/T247/RESULTADOS.md."
     }
   ]
 }

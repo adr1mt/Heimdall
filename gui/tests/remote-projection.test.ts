@@ -4,13 +4,14 @@ import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { validRun } from './fixtures/valid-run'
-import { projectionRound, projectionSnapshot } from '../src/renderer/src/lib/remote-projection'
+import { projectionRound, projectionSnapshot, roundProgress } from '../src/renderer/src/lib/remote-projection'
 import { EXAM_OFF, type ExamMode } from '../src/renderer/src/lib/exam'
 import { scaleOf } from '../src/renderer/src/lib/scale'
 import { cleanSnapshot, MAX_PENDING, servedRound } from '../src/shared/projection'
 import { ProjectionServer } from '../src/main/projection'
 import type { RunResult } from '../src/shared/artifact'
 import type { SavedExam } from '../src/shared/exam-record'
+import type { StudentProgress } from '../src/renderer/src/lib/run-state'
 
 function classRun(): RunResult {
   const run = validRun()
@@ -118,33 +119,84 @@ describe('reloj de vuelta del modo examen', () => {
   const on = (nextAt: number | null): ExamMode => ({ active: true, everyMinutes: 10, nextAt, passes: 2 })
 
   it('esperando: lleva cuándo toca la próxima y cuántas vueltas van', () => {
-    expect(projectionRound(on(90_000), 'finished', 2, 'ACTIVE')).toEqual({ state: 'waiting', pass: 2, nextAt: 90_000 })
+    expect(projectionRound(on(90_000), 'finished', 2, 'ACTIVE')).toEqual({ state: 'waiting', pass: 2, nextAt: 90_000, progress: null })
   })
   it('corrigiendo: numera la vuelta en curso', () => {
-    expect(projectionRound(on(null), 'running', 2, 'ACTIVE')).toEqual({ state: 'running', pass: 3, nextAt: null })
-    expect(projectionRound(on(null), 'finished', 2, 'ACTIVE')).toEqual({ state: 'running', pass: 3, nextAt: null })
+    expect(projectionRound(on(null), 'running', 2, 'ACTIVE')).toEqual({ state: 'running', pass: 3, nextAt: null, progress: null })
+    expect(projectionRound(on(null), 'finished', 2, 'ACTIVE')).toEqual({ state: 'running', pass: 3, nextAt: null, progress: null })
   })
   it('una corrección suelta, fuera del modo examen, no lleva número', () => {
-    expect(projectionRound(EXAM_OFF, 'running', 0, null)).toEqual({ state: 'running', pass: 0, nextAt: null })
+    expect(projectionRound(EXAM_OFF, 'running', 0, null)).toEqual({ state: 'running', pass: 0, nextAt: null, progress: null })
   })
   it('en pausa y fuera del modo examen', () => {
-    expect(projectionRound({ ...EXAM_OFF, pausedRemaining: 5000 }, 'finished', 4, 'PAUSED')).toEqual({ state: 'paused', pass: 4, nextAt: null })
+    expect(projectionRound({ ...EXAM_OFF, pausedRemaining: 5000 }, 'finished', 4, 'PAUSED')).toEqual({ state: 'paused', pass: 4, nextAt: null, progress: null })
     expect(projectionRound(EXAM_OFF, 'finished', 4, 'FINALIZED')).toBeNull()
     expect(projectionRound(EXAM_OFF, 'idle', 0, null)).toBeNull()
   })
   it('el proceso principal valida el reloj y descarta lo que no encaja', () => {
     const base = { title: 't', max: '10', checks: [], students: [] }
-    expect(cleanSnapshot({ ...base, round: { state: 'waiting', pass: 2, nextAt: 5, extra: 'x' } })?.round).toEqual({ state: 'waiting', pass: 2, nextAt: 5 })
+    expect(cleanSnapshot({ ...base, round: { state: 'waiting', pass: 2, nextAt: 5, extra: 'x' } })?.round).toEqual({ state: 'waiting', pass: 2, nextAt: 5, progress: null })
     expect(cleanSnapshot({ ...base, round: { state: 'evil', pass: 1, nextAt: 5 } })?.round).toBeNull()
     expect(cleanSnapshot({ ...base, round: { state: 'waiting', pass: 1, nextAt: 'mañana' } })?.round).toBeNull()
-    expect(cleanSnapshot({ ...base, round: { state: 'running', pass: -3, nextAt: 99 } })?.round).toEqual({ state: 'running', pass: 0, nextAt: null })
+    expect(cleanSnapshot({ ...base, round: { state: 'running', pass: -3, nextAt: 99 } })?.round).toEqual({ state: 'running', pass: 0, nextAt: null, progress: null })
     expect(cleanSnapshot(base)?.round).toBeNull()
   })
   it('al aula le llegan segundos restantes, nunca la hora del portátil', () => {
-    expect(servedRound({ state: 'waiting', pass: 1, nextAt: 100_500 }, 10_000)).toEqual({ state: 'waiting', pass: 1, left: 91 })
-    expect(servedRound({ state: 'waiting', pass: 1, nextAt: 1_000 }, 10_000)).toEqual({ state: 'waiting', pass: 1, left: 0 })
-    expect(servedRound({ state: 'paused', pass: 1, nextAt: null }, 10_000)).toEqual({ state: 'paused', pass: 1, left: null })
+    expect(servedRound({ state: 'waiting', pass: 1, nextAt: 100_500, progress: null }, 10_000)).toEqual({ state: 'waiting', pass: 1, left: 91, progress: null })
+    expect(servedRound({ state: 'waiting', pass: 1, nextAt: 1_000, progress: null }, 10_000)).toEqual({ state: 'waiting', pass: 1, left: 0, progress: null })
+    expect(servedRound({ state: 'paused', pass: 1, nextAt: null, progress: null }, 10_000)).toEqual({ state: 'paused', pass: 1, left: null, progress: null })
     expect(servedRound(null, 0)).toBeNull()
+  })
+})
+
+describe('progreso de la vuelta en curso (ADR-0049)', () => {
+  const student = (i: number, finished: boolean, excluded = false): StudentProgress => ({
+    studentId: 's' + i, name: 'Alumno ' + i, excluded, done: 0, pass: 0, fail: 0, unevaluated: 0,
+    status: excluded ? 'EXCLUDED' : finished ? 'OK' : null, score: null
+  })
+  const fifteen = Array.from({ length: 15 }, (_, i) => student(i, i < 8))
+  const on = (nextAt: number | null): ExamMode => ({ active: true, everyMinutes: 10, nextAt, passes: 2 })
+
+  it('cuenta los alumnos terminados de los que se ven: 8 de 15', () => {
+    expect(roundProgress(fifteen, [])).toEqual({ done: 8, total: 15 })
+  })
+  it('los excluidos y los ocultos no cuentan en ningún lado', () => {
+    const run = [...fifteen, student(20, false, true)]
+    expect(roundProgress(run, ['s0', 's14'])).toEqual({ done: 7, total: 13 })
+    expect(roundProgress([], [])).toBeNull()
+    expect(roundProgress([student(1, false, true)], [])).toBeNull()
+  })
+  it('solo viaja mientras corrige', () => {
+    const p = { done: 8, total: 15 }
+    expect(projectionRound(on(null), 'running', 2, 'ACTIVE', p)?.progress).toEqual(p)
+    expect(projectionRound(EXAM_OFF, 'starting', 0, null, p)?.progress).toEqual(p)
+    expect(projectionRound(on(90_000), 'finished', 2, 'ACTIVE', p)?.progress).toBeNull()
+    expect(projectionRound(on(null), 'finished', 2, 'ACTIVE', p)?.progress).toBeNull()
+    expect(projectionRound({ ...EXAM_OFF, pausedRemaining: 5000 }, 'finished', 4, 'PAUSED', p)?.progress).toBeNull()
+  })
+  it('lista blanca: el progreso son dos enteros y nada más', () => {
+    const base = { title: 't', max: '10', checks: [], students: [] }
+    const progress = (raw: unknown, state = 'running') =>
+      cleanSnapshot({ ...base, round: { state, pass: 1, nextAt: 5, progress: raw } })?.round?.progress
+    const clean = progress({ done: 8, total: 15, names: ['Ana'], host: '10.0.0.1' })
+    expect(clean).toEqual({ done: 8, total: 15 })
+    expect(Object.keys(clean ?? {})).toEqual(['done', 'total'])
+    expect(progress({ done: 8, total: 15 }, 'waiting')).toBeNull()
+    expect(progress({ done: 8, total: 15 }, 'paused')).toBeNull()
+  })
+  it('el proceso principal revalida los enteros y sus límites', () => {
+    const base = { title: 't', max: '10', checks: [], students: [] }
+    const progress = (raw: unknown) => cleanSnapshot({ ...base, round: { state: 'running', pass: 1, nextAt: null, progress: raw } })?.round?.progress
+    expect(progress({ done: 0, total: 1 })).toEqual({ done: 0, total: 1 })
+    expect(progress({ done: 200, total: 200 })).toEqual({ done: 200, total: 200 })
+    for (const bad of [null, 'x', { done: 9, total: 8 }, { done: -1, total: 8 }, { done: 1.5, total: 8 }, { done: '8', total: 15 },
+      { done: 0, total: 0 }, { done: 1, total: 201 }, { done: 8 }, { done: NaN, total: 15 }, { done: 8, total: Infinity }]) {
+      expect(progress(bad)).toBeNull()
+    }
+  })
+  it('el servidor lo entrega tal cual junto al reloj', () => {
+    expect(servedRound({ state: 'running', pass: 3, nextAt: null, progress: { done: 8, total: 15 } }, 0))
+      .toEqual({ state: 'running', pass: 3, left: null, progress: { done: 8, total: 15 } })
   })
 })
 
@@ -207,13 +259,13 @@ describe('servidor de proyección remota', () => {
     const s = new ProjectionServer(join(mkdtempSync(join(tmpdir(), 'proj-')), 'd.json'), () => {}, () => '127.0.0.1', 0, () => now)
     server = s
     const port = Number((await s.start()).url!.split(':').pop())
-    s.push({ ...projectionSnapshot(classRun(), null, [], scaleOf('10'), null), round: { state: 'waiting', pass: 2, nextAt: now + 300_000 } })
+    s.push({ ...projectionSnapshot(classRun(), null, [], scaleOf('10'), null), round: { state: 'waiting', pass: 2, nextAt: now + 300_000, progress: null } })
     const a = await get(port, '/state')
     s.decide(s.status().requests[0].id, true, false)
     now += 60_000
     const ok = await get(port, '/state', { cookie: a.cookie })
     const round = JSON.parse(ok.body).snapshot.round
-    expect(round).toEqual({ state: 'waiting', pass: 2, left: 240 })
+    expect(round).toEqual({ state: 'waiting', pass: 2, left: 240, progress: null })
     expect(ok.body).not.toContain(String(1_300_000))
   })
 

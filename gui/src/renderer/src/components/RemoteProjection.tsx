@@ -6,7 +6,7 @@ import { useRun } from '@/stores/run'
 import { useResultsView } from '@/stores/results-view'
 import { useApp, useScale } from '@/stores/app'
 import { useBoundExam } from '@/lib/use-session-grade'
-import { projectionRound, projectionSnapshot } from '@/lib/remote-projection'
+import { projectionRound, projectionSnapshot, roundProgress } from '@/lib/remote-projection'
 import { useExamRecord } from '@/stores/exam-record'
 import type { ProjectionStatus } from '../../../shared/projection'
 
@@ -44,8 +44,10 @@ function Feed() {
   const roundsDone = useApp((s) => s.examRounds.length)
   const phase = useRun((s) => s.phase)
   const recordState = useExamRecord((s) => s.saved?.record.state ?? null)
-  const round = projectionRound(exam, phase, roundsDone, recordState)
-  const roundKey = round ? `${round.state}:${round.pass}:${round.nextAt}` : ''
+  const runStudents = useRun((s) => s.students)
+  const progress = useMemo(() => roundProgress(runStudents, hiddenIds), [runStudents, hiddenIds])
+  const round = projectionRound(exam, phase, roundsDone, recordState, progress)
+  const roundKey = round ? `${round.state}:${round.pass}:${round.nextAt}:${round.progress?.done}/${round.progress?.total}` : ''
   const snapshot = useMemo(
     () => (matrix ? { ...matrix, round } : null),
     [matrix, roundKey]

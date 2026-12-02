@@ -3,7 +3,8 @@
  *
  * The snapshot is a whitelist. It carries the names, the checks, the academic
  * state of each cell, the grade on show and whether the machine could be
- * reached (ADR-0048), and nothing else: no address, host,
+ * reached (ADR-0048), how many students the running round has finished
+ * (ADR-0049), and nothing else: no address, host,
  * user, command, output, technical cause or warning has a field to travel in.
  * The renderer builds it; the main process passes it through `cleanSnapshot`
  * again before serving it, so a mistake on one side cannot widen what is sent.
@@ -53,6 +54,14 @@ export interface ProjectionRound {
   pass: number
   /** When the next round is due, epoch ms on the laptop. Only while waiting. */
   nextAt: number | null
+  /** Students finished out of those on show (ADR-0049). Only while running. */
+  progress: RoundProgress | null
+}
+
+/** Two bounded counts, nothing that names a student: «8 de 15». */
+export interface RoundProgress {
+  done: number
+  total: number
 }
 
 /** What the classroom PC receives for the round clock. */
@@ -61,6 +70,7 @@ export interface ServedRound {
   pass: number
   /** Whole seconds until the next round at the moment of the answer. */
   left: number | null
+  progress: RoundProgress | null
 }
 
 export interface ProjectionRequest {
@@ -135,12 +145,23 @@ function cleanRound(raw: unknown): ProjectionRound | null {
   const pass = Number.isInteger(r.pass) && (r.pass as number) >= 0 && (r.pass as number) <= MAX_PASS ? (r.pass as number) : 0
   const nextAt = state === 'waiting' && typeof r.nextAt === 'number' && Number.isFinite(r.nextAt) ? r.nextAt : null
   if (state === 'waiting' && nextAt === null) return null
-  return { state, pass, nextAt }
+  const progress = state === 'running' ? cleanProgress(r.progress) : null
+  return { state, pass, nextAt, progress }
+}
+
+/** Two integers with 0 ≤ done ≤ total, 1 ≤ total ≤ the student limit; anything else is dropped. */
+function cleanProgress(raw: unknown): RoundProgress | null {
+  if (!raw || typeof raw !== 'object') return null
+  const { done, total } = raw as Record<string, unknown>
+  if (!Number.isInteger(done) || !Number.isInteger(total)) return null
+  const d = done as number, t = total as number
+  if (t < 1 || t > MAX_STUDENTS || d < 0 || d > t) return null
+  return { done: d, total: t }
 }
 
 /** The round clock as served at `now`: seconds left instead of a laptop timestamp. */
 export function servedRound(round: ProjectionRound | null, now: number): ServedRound | null {
   if (!round) return null
   const left = round.nextAt === null ? null : Math.max(0, Math.ceil((round.nextAt - now) / 1000))
-  return { state: round.state, pass: round.pass, left }
+  return { state: round.state, pass: round.pass, left, progress: round.progress }
 }

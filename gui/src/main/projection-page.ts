@@ -181,6 +181,8 @@ function showRound() {
   let label = '', time = ''
   if (round?.state === 'running') {
     label = round.pass > 0 ? 'Corrigiendo vuelta ' + round.pass + '…' : 'Corrigiendo…'
+    const p = round.progress
+    if (p && Number.isInteger(p.done) && Number.isInteger(p.total) && p.total > 0) time = p.done + ' de ' + p.total
   } else if (round?.state === 'paused') {
     label = 'Examen en pausa'
   } else if (typeof round?.left === 'number') {

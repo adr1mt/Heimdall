@@ -135,6 +135,30 @@ describe('projection page', () => {
     expect(p.byId.round.hidden).toBe(true)
   })
 
+  it('shows how many students the running round has finished, and only while it runs (ADR-0049)', async () => {
+    const p = start()
+    const progress = { done: 8, total: 15 }
+    p.answer({ status: 200, body: { state: 'allowed', version: 2, snapshot: { ...SNAPSHOT, round: { state: 'running', pass: 3, left: null, progress } } } })
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(p.byId['round-label'].textContent).toBe('Corrigiendo vuelta 3…')
+    expect(p.byId['round-time'].hidden).toBe(false)
+    expect(p.byId['round-time'].textContent).toBe('8 de 15')
+    p.answer({ status: 200, body: { state: 'allowed', version: 3, snapshot: { ...SNAPSHOT, round: { state: 'paused', pass: 3, left: null, progress } } } })
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(p.byId['round-label'].textContent).toBe('Examen en pausa')
+    expect(p.byId['round-time'].hidden).toBe(true)
+    p.answer({ status: 200, body: { state: 'allowed', version: 4, snapshot: { ...SNAPSHOT, round: { state: 'waiting', pass: 3, left: 272, progress } } } })
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(p.byId['round-time'].textContent).toBe('04:32')
+    p.answer({ status: 200, body: { state: 'allowed', version: 5, snapshot: { ...SNAPSHOT, round: { state: 'running', pass: 4, left: null, progress: null } } } })
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(p.byId['round-label'].textContent).toBe('Corrigiendo vuelta 4…')
+    expect(p.byId['round-time'].hidden).toBe(true)
+    p.answer({ status: 200, body: { state: 'allowed', version: 6, snapshot: { ...SNAPSHOT, round: null } } })
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(p.byId.round.hidden).toBe(true)
+  })
+
   it('hides the round clock when the page stops showing the matrix', async () => {
     const p = start()
     p.answer({ status: 200, body: { state: 'allowed', version: 2, snapshot: { ...SNAPSHOT, round: { state: 'running', pass: 1, left: null } } } })

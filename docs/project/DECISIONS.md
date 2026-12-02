@@ -1219,3 +1219,7 @@ ADR-0047: el informe final se entrega como `informe.html` y reemplaza el anterio
 ## T244 · Equipo no disponible en la proyección (2026-12-02)
 
 ADR-0048: cada alumno proyectado lleva un booleano `unreachable`, verdadero solo si todas sus comprobaciones están sin evaluar por `CONNECT_FAILED`. No viaja la causa. La página lo enseña bajo el nombre y atenúa sus «?». Completa ADR-0045. Los nombres anónimos en la proyección se descartan a petición del profesor.
+
+## T247 · Progreso de la vuelta en la proyección (2026-12-02)
+
+ADR-0049: el reloj proyectado lleva `progress` con dos enteros (terminados, total) solo mientras corrige. No cuentan excluidos ni ocultos. El proceso principal los revalida (0 ≤ terminados ≤ total ≤ 200). La página enseña «8 de 15» en el hueco de la cuenta atrás. Completa ADR-0045.

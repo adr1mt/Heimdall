@@ -1,8 +1,8 @@
 import type { RunResult, StudentResult } from '../../../shared/artifact'
 import type { SavedExam } from '../../../shared/exam-record'
-import type { CellState, GradeTone, ProjectionRound, ProjectionSnapshot } from '../../../shared/projection'
+import type { CellState, GradeTone, ProjectionRound, ProjectionSnapshot, RoundProgress } from '../../../shared/projection'
 import type { ExamMode } from './exam'
-import type { RunPhase } from './run-state'
+import type { RunPhase, StudentProgress } from './run-state'
 import { buildMatrix } from './matrix'
 import { exploreResults, filterRun, NO_FILTERS, scoreView } from './results'
 import { gradeAppearance } from './grade-appearance'
@@ -69,19 +69,34 @@ export function projectionSnapshot(
 /**
  * The round clock the classroom sees, from exam mode and the run in progress.
  * `roundsDone` counts the rounds of this exam session already saved.
+ * `progress` travels only while the engine is correcting (ADR-0049).
  */
 export function projectionRound(
   exam: ExamMode,
   phase: RunPhase,
   roundsDone: number,
-  recordState: string | null
+  recordState: string | null,
+  progress: RoundProgress | null = null
 ): ProjectionRound | null {
   const inExam = exam.active || recordState === 'ACTIVE'
-  if (phase === 'starting' || phase === 'running') return { state: 'running', pass: inExam ? roundsDone + 1 : 0, nextAt: null }
-  if (exam.active && exam.nextAt !== null) return { state: 'waiting', pass: roundsDone, nextAt: exam.nextAt }
-  if (exam.active) return { state: 'running', pass: roundsDone + 1, nextAt: null }
-  if (recordState === 'PAUSED') return { state: 'paused', pass: roundsDone, nextAt: null }
+  if (phase === 'starting' || phase === 'running') return { state: 'running', pass: inExam ? roundsDone + 1 : 0, nextAt: null, progress }
+  if (exam.active && exam.nextAt !== null) return { state: 'waiting', pass: roundsDone, nextAt: exam.nextAt, progress: null }
+  if (exam.active) return { state: 'running', pass: roundsDone + 1, nextAt: null, progress: null }
+  if (recordState === 'PAUSED') return { state: 'paused', pass: roundsDone, nextAt: null, progress: null }
   return null
+}
+
+/**
+ * Students finished out of the students on show (ADR-0049). Excluded and
+ * hidden students count on neither side: the classroom does not see them, and
+ * a total that included them would tell it they exist. Null until the PLAN has
+ * announced someone to correct.
+ */
+export function roundProgress(students: readonly StudentProgress[], hiddenIds: readonly string[]): RoundProgress | null {
+  const hidden = new Set(hiddenIds)
+  const shown = students.filter((s) => !s.excluded && !hidden.has(s.studentId))
+  if (shown.length === 0) return null
+  return { done: shown.filter((s) => s.status !== null).length, total: shown.length }
 }
 
 /**
