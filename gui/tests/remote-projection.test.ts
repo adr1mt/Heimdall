@@ -84,7 +84,10 @@ describe('instantánea de la proyección remota', () => {
 
   it('marca «equipo no disponible» solo si nada conectó, sin que viaje la causa (ADR-0048)', () => {
     const run = classRun()
-    const unev = (cause: string) => (c: RunResult['students'][0]['checks'][0]) => ({ ...c, status: 'UNEVALUATED', cause, detail: 'dial tcp 192.168.50.2:22: no route to host', assertion: null })
+    // As the engine writes them: no execution when the connection never
+    // opened, an SSH execution for every other cause.
+    const unev = (cause: string) => (c: RunResult['students'][0]['checks'][0]) => ({ ...c, status: 'UNEVALUATED', cause, detail: 'dial tcp 192.168.50.2:22: no route to host', assertion: null,
+      execution: cause === 'CONNECT_FAILED' ? null : { ...c.execution!, transport: 'ssh' } })
     run.students[1].checks = run.students[1].checks.map(unev('CONNECT_FAILED')) as typeof run.students[1]['checks']
     const snap = projectionSnapshot(run, null, [], scaleOf('10'), null)
     expect(snap.students.map((s) => s.unreachable)).toEqual([false, true])
@@ -98,7 +101,21 @@ describe('instantánea de la proyección remota', () => {
     }
     // One check that did connect is enough to rule it out.
     const base = classRun().students[1].checks[0]
-    run.students[1].checks = [{ ...base, check_id: 'otra' }, ...run.students[1].checks.map(unev('CONNECT_FAILED'))] as typeof run.students[1]['checks']
+    run.students[1].checks = [{ ...base, check_id: 'otra', execution: { ...base.execution!, transport: 'ssh' } }, ...run.students[1].checks.map(unev('CONNECT_FAILED'))] as typeof run.students[1]['checks']
+    expect(projectionSnapshot(run, null, [], scaleOf('10'), null).students[1].unreachable).toBe(false)
+  })
+
+  it('en un examen mixto, las respuestas del cuestionario no impiden el aviso (ADR-0050)', () => {
+    const run = classRun()
+    const base = run.students[1].checks[0]
+    const down = { ...base, check_id: 'maquina', status: 'UNEVALUATED', cause: 'CONNECT_FAILED', execution: null, assertion: null }
+    const answer = (status: string) => ({ ...base, check_id: 'respuesta-' + status, status, cause: 'NONE', execution: { ...base.execution!, transport: 'inventory', host: '', address: '', user: '', command: [] } })
+    for (const status of ['PASS', 'FAIL']) {
+      run.students[1].checks = [down, answer(status)] as typeof run.students[1]['checks']
+      expect(projectionSnapshot(run, null, [], scaleOf('10'), null).students[1].unreachable, status).toBe(true)
+    }
+    // A questionnaire alone never says anything about a machine.
+    run.students[1].checks = [answer('PASS')] as typeof run.students[1]['checks']
     expect(projectionSnapshot(run, null, [], scaleOf('10'), null).students[1].unreachable).toBe(false)
   })
 

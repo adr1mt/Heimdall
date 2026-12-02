@@ -5864,6 +5864,27 @@
       "out_of_scope": ["GUI de escritorio, datos proyectados, motor y cálculo de notas."],
       "tests": ["gui/tests/projection-page.test.ts", "npm test, typecheck"],
       "notes": "Cambia el criterio de T240 que pedía conservar la indicación «Provisional» en cada nota: lo decide Adrià el 2026-12-02. La instantánea sigue llevando la etiqueta; solo la página deja de pintarla."
+    },
+    {
+      "id": "T249",
+      "title": "«Equipo no disponible» también en exámenes con cuestionario",
+      "phase": 9,
+      "status": "DONE",
+      "priority": "P1",
+      "depends_on": ["T244"],
+      "goal": "Que el aviso de equipo apagado salga aunque el examen mezcle comprobaciones en la máquina y respuestas de cuestionario.",
+      "scope": [
+        "Ignorar las respuestas de cuestionario (transport inventory) al decidir si la máquina no respondió.",
+        "ADR que sustituya el punto 2 de ADR-0048."
+      ],
+      "acceptance": [
+        "Un alumno con todas las comprobaciones de máquina en CONNECT_FAILED y respuestas de cuestionario bien o mal sale como «equipo no disponible».",
+        "Un examen solo de cuestionario no marca a nadie.",
+        "La 2.2.0 instalada, con 15 alumnos ficticios y 2 máquinas apagadas en un examen mixto, enseña el aviso en la proyección."
+      ],
+      "out_of_scope": ["Datos proyectados (sigue siendo un booleano), motor y cálculo de notas."],
+      "tests": ["gui/tests/remote-projection.test.ts", "Prueba de la app instalada con el laboratorio"],
+      "notes": "Lo destapó la prueba de la 2.2.0 instalada el 2026-12-02 (Diego y Marc ficticios sin aviso)."
     }
   ]
 }

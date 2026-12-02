@@ -62,3 +62,4 @@ Solo decisiones **cerradas**. Lo que sigue abierto está en
 - [ADR-0047 · El informe final se entrega como `informe.html`](0047-informe-final-como-informe-html.md).
 - [ADR-0048 · «Equipo no disponible» en la proyección remota](0048-equipo-no-disponible-en-la-proyeccion.md).
 - [ADR-0049 · Progreso de la vuelta en la proyección remota](0049-progreso-de-la-vuelta-en-la-proyeccion.md).
+- [ADR-0050 · «Equipo no disponible» en exámenes con cuestionario](0050-equipo-no-disponible-en-examenes-mixtos.md).

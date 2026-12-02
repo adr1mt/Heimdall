@@ -1227,3 +1227,7 @@ ADR-0049: el reloj proyectado lleva `progress` con dos enteros (terminados, tota
 ## T248 · Sin «Provisional» bajo cada nota proyectada (2026-12-02)
 
 A petición del profesor, la proyección remota deja de repetir «Provisional» bajo cada nota; el título de la fila dice «Nota provisional sobre N» cuando procede. Sustituye ese punto de los criterios de T240. La GUI de escritorio no cambia.
+
+## T249 · Equipo no disponible en exámenes mixtos (2026-12-02)
+
+ADR-0050: para el aviso solo cuentan las comprobaciones que necesitan la máquina; las respuestas de cuestionario (`transport: inventory`) no lo impiden. Lo destapó la prueba de la 2.2.0 instalada con 15 alumnos ficticios. Sustituye el punto 2 de ADR-0048.
