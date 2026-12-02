@@ -1215,3 +1215,7 @@ ADR-0046: clave opcional `label` por comprobación, de una línea y 40 caractere
 ## Nombre del informe final (2026-12-01)
 
 ADR-0047: el informe final se entrega como `informe.html` y reemplaza el anterior, a petición del profesor. `deliver --source-dir` ya no exige el prefijo `informe-final-`; sigue exigiendo el `plan_hash` del artefacto de origen. Sustituye esa parte de ADR-0039.
+
+## T244 · Equipo no disponible en la proyección (2026-12-02)
+
+ADR-0048: cada alumno proyectado lleva un booleano `unreachable`, verdadero solo si todas sus comprobaciones están sin evaluar por `CONNECT_FAILED`. No viaja la causa. La página lo enseña bajo el nombre y atenúa sus «?». Completa ADR-0045. Los nombres anónimos en la proyección se descartan a petición del profesor.

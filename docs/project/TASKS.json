@@ -5767,7 +5767,7 @@
       "id": "T244",
       "title": "Proyectar «equipo no disponible» en lugar de una columna de interrogantes",
       "phase": 9,
-      "status": "READY",
+      "status": "DONE",
       "priority": "P1",
       "depends_on": ["T240"],
       "goal": "Que un alumno con la máquina apagada o inalcanzable se vea con un solo aviso bajo su nombre, no con toda su columna en naranja.",
@@ -5783,7 +5783,7 @@
       ],
       "out_of_scope": ["Motor, cálculo de notas, nombres anónimos (descartado por Adrià el 2026-12-02)."],
       "tests": ["gui/tests/projection-page.test.ts", "Test de lista blanca de la proyección", "Chromium con datos ficticios a 1920×1080", "npm test, typecheck"],
-      "notes": "Sale de la auditoría UX/UI del 2026-12-01. Toca el contrato de datos proyectados: tarea sola, commit propio."
+      "notes": "Sale de la auditoría UX/UI del 2026-12-01. Toca el contrato de datos proyectados: tarea sola, commit propio. Hecha el 2026-12-02 con ADR-0048; evidencia en docs/reviews/evidence/T244/RESULTADOS.md."
     },
     {
       "id": "T245",

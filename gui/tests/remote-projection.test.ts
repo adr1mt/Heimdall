@@ -81,6 +81,31 @@ describe('instantánea de la proyección remota', () => {
     expect(JSON.stringify(before)).not.toContain('label":"Escucha')
   })
 
+  it('marca «equipo no disponible» solo si nada conectó, sin que viaje la causa (ADR-0048)', () => {
+    const run = classRun()
+    const unev = (cause: string) => (c: RunResult['students'][0]['checks'][0]) => ({ ...c, status: 'UNEVALUATED', cause, detail: 'dial tcp 192.168.50.2:22: no route to host', assertion: null })
+    run.students[1].checks = run.students[1].checks.map(unev('CONNECT_FAILED')) as typeof run.students[1]['checks']
+    const snap = projectionSnapshot(run, null, [], scaleOf('10'), null)
+    expect(snap.students.map((s) => s.unreachable)).toEqual([false, true])
+    const text = JSON.stringify(snap)
+    for (const leak of ['CONNECT_FAILED', 'no route', 'conectar', '192.168']) expect(text).not.toContain(leak)
+    expect(Object.keys(snap.students[1]).sort()).toEqual(['cells', 'grade', 'label', 'name', 'tone', 'unreachable'])
+
+    for (const cause of ['AUTH_FAILED', 'TIMEOUT', 'CONNECTION_LOST', 'NOT_RUN']) {
+      run.students[1].checks = run.students[1].checks.map(unev(cause)) as typeof run.students[1]['checks']
+      expect(projectionSnapshot(run, null, [], scaleOf('10'), null).students[1].unreachable).toBe(false)
+    }
+    // One check that did connect is enough to rule it out.
+    const base = classRun().students[1].checks[0]
+    run.students[1].checks = [{ ...base, check_id: 'otra' }, ...run.students[1].checks.map(unev('CONNECT_FAILED'))] as typeof run.students[1]['checks']
+    expect(projectionSnapshot(run, null, [], scaleOf('10'), null).students[1].unreachable).toBe(false)
+  })
+
+  it('el proceso principal solo acepta unreachable como true literal', () => {
+    const one = (unreachable: unknown) => cleanSnapshot({ title: 't', max: '10', checks: [], students: [{ name: 'A', grade: '', label: '', tone: 'neutral', unreachable, cells: [] }] })?.students[0].unreachable
+    expect([one(true), one('true'), one(1), one('CONNECT_FAILED'), one(undefined)]).toEqual([true, false, false, false, false])
+  })
+
   it('el proceso principal descarta cualquier campo fuera de la lista blanca', () => {
     const clean = cleanSnapshot({ title: 't', max: '10', extra: 'x', checks: [{ description: 'd', weight: 1, command: 'ssh' }],
       students: [{ name: 'A', grade: '5', label: 'l', tone: 'evil', cells: ['PASS', 'host'], address: '1.2.3.4' }] })

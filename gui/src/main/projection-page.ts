@@ -89,6 +89,9 @@ tbody .check{font-size:clamp(16px,calc(var(--row-height) - 7px),calc(20px * var(
 .g{display:block;font-size:calc(clamp(22px,1.5vw,29px) * var(--u));font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .l{display:block;margin-top:2px;font-size:calc(clamp(14px,1vw,18px) * var(--u));line-height:1.1;font-weight:600;overflow:hidden}
 .l.tight{overflow-wrap:anywhere}
+th.name .u{display:block;margin-top:3px;font-size:calc(clamp(13px,.9vw,16px) * var(--u));line-height:1.1;font-weight:600;color:var(--technical);overflow:hidden}
+th.name .u.tight{overflow-wrap:anywhere}
+td.down .c{opacity:.45}
 .pass{color:var(--grade-pass)}.fail{color:var(--grade-fail)}.pending{color:var(--technical)}.neutral{color:var(--muted)}
 #legend{display:flex;flex-wrap:wrap;gap:5px clamp(12px,1.3vw,25px);flex:none;font-size:calc(clamp(13px,.86vw,16px) * var(--u));color:var(--muted)}
 #legend .i{white-space:nowrap}
@@ -129,6 +132,8 @@ tbody .check{font-size:clamp(16px,calc(var(--row-height) - 7px),calc(20px * var(
 export const PAGE_JS = `(() => {
 const SIGN = { PASS: '✓', FAIL: '×', UNEVALUATED: '?', EMPTY: '·' }
 const WORDS = { PASS: 'Correcto', FAIL: 'Incorrecto', UNEVALUATED: 'Sin evaluar (problema técnico, no cuenta como fallo)', EMPTY: 'Sin dato (aún no hay resultado)' }
+const DOWN = 'Equipo no disponible'
+const DOWN_WORDS = 'Sin evaluar: equipo no disponible (no cuenta como fallo)'
 const TEXT = {
   pending: 'Esperando permiso del profesor…',
   rejected: 'El profesor no ha permitido esta conexión.',
@@ -208,10 +213,11 @@ function mark(on) {
 }
 function leave() { mark(false); hover = null; tip.className = ''; tip.hidden = true }
 function enter(h) { leave(); hover = h; mark(true) }
-function show(anchor, name, check, state) {
+function words(state, down) { return down && state === 'UNEVALUATED' ? DOWN_WORDS : WORDS[state] }
+function show(anchor, name, check, state, down) {
   const k = el('span', 'k ' + state, SIGN[state])
   k.setAttribute('aria-hidden', 'true')
-  const s = el('span', 'ts'); s.append(k, WORDS[state])
+  const s = el('span', 'ts'); s.append(k, words(state, down))
   tip.replaceChildren(el('span', 'tn', name), el('span', 'tc', check), s)
   tip.hidden = false
   const r = anchor.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, gap = 10
@@ -245,9 +251,12 @@ function draw(s) {
   const head = el('thead'); const header = el('tr')
   header.append(el('th', 'check', 'Comprobación'))
   s.students.forEach((st, j) => {
-    const th = el('th', 'name'); th.scope = 'col'; th.title = st.name
+    const th = el('th', 'name'); th.scope = 'col'; th.title = st.unreachable ? st.name + ' · ' + DOWN : st.name
     const name = el('span', '', st.name); names.push(name)
-    th.append(name); header.append(th); columns[j].push(th)
+    th.append(name)
+    // One notice under the name instead of a column that only says «?» (ADR-0048).
+    if (st.unreachable) { const u = el('span', 'u', DOWN); labels.push(u); th.append(u) }
+    header.append(th); columns[j].push(th)
     th.addEventListener('mouseenter', () => enter({ row: null, col: j, chip: null }))
     th.addEventListener('mouseleave', leave)
   })
@@ -275,12 +284,12 @@ function draw(s) {
     label.addEventListener('mouseleave', leave)
     s.students.forEach((st, j) => {
       const state = st.cells[i]
-      const cell = el('td')
+      const cell = el('td', st.unreachable ? 'down' : '')
       const changed = before && before.students[j].cells[i] !== state
       const chip = el('span', 'c ' + state + (changed ? ' changed' : ''), SIGN[state])
-      chip.setAttribute('role', 'img'); chip.setAttribute('aria-label', WORDS[state])
+      chip.setAttribute('role', 'img'); chip.setAttribute('aria-label', words(state, st.unreachable))
       cell.append(chip); tr.append(cell); columns[j].push(cell)
-      cell.addEventListener('mouseenter', () => { enter({ row: tr, col: j, chip }); show(cell, st.name, text, state) })
+      cell.addEventListener('mouseenter', () => { enter({ row: tr, col: j, chip }); show(cell, st.name, text, state, st.unreachable) })
       cell.addEventListener('mouseleave', leave)
     })
     body.append(tr)

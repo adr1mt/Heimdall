@@ -3,6 +3,7 @@
 **Actualizado**: 2026-12-02 · **Fase**: 9 — Endurecimiento y publicación
 
 ## Última sesión
+**T244:** en la proyección, un alumno con la máquina apagada sale con «Equipo no disponible» bajo su nombre y sus «?» atenuados, sin columna naranja. Solo viaja un sí/no, nunca la causa. [Decisión](../adr/0048-equipo-no-disponible-en-la-proyeccion.md). [Evidencia](../reviews/evidence/T244/RESULTADOS.md). Sin probar en la app instalada.
 **T084/T070:** Heimdall ya corrige exámenes reales en el aula: RA1 (DHCP con Kea) y RA2 (DNS, dos clases, 1 de diciembre), sin fallos ni pasos a mano. El resto de exámenes del curso pasa a T243.
 **Informe final:** se entrega como `informe.html`, sin cifras en el nombre, y reemplaza el anterior. [Decisión](../adr/0047-informe-final-como-informe-html.md).
 **T240/T241:** proyección remota con cabecera clara, cuenta atrás e iconos de fondo suave. Con pocos alumnos la letra crece hasta llenar la pantalla; los nombres y «Provisional» se reducen antes de cortarse, y el «×2» ya no se pierde. Chromium: 5×15 y 15×35 a 1920 × 1080 sin desplazamiento. [Pruebas](../../gui/tests/projection-page.test.ts).
@@ -14,7 +15,6 @@
 **T229:** YAML de examen e inventario en inglés. Las clases antiguas conservan sus columnas propias.
 El editor permite renombrar las que coinciden con claves del aula antes de corregir.
 [Formato y decisión](../adr/0042-yaml-en-ingles.md). Compilado, pendiente de instalación.
-**T235:** zoom y ayuda desde el editor. [Evidencia](../reviews/evidence/T235/RESULTADOS.md). [Auditoría AutoCheck](../research/AUTOCHECK-2026-11-05.md).
 **T227 terminado:** controles de aula simplificados, ocultación compartida y preparación de otro examen con histórico conservado; pendiente de instalación.
 
 **T226 instalado y abierto desde el menú de Zorin:** T225 con motor embebido.
@@ -54,7 +54,7 @@ por alumno, sin afectar notas por SSH. Exportación CSV/Moodle conservada.
 
 ## Siguiente trabajo
 
-T244 (alumno con equipo apagado en la proyección) READY; T245 y T246 (prueba en la pizarra, la hace Adrià) READY, de la auditoría UX del 1 de diciembre. Nombres anónimos descartados.
+T245 y T246 (prueba en la pizarra, la hace Adrià) READY, de la auditoría UX del 1 de diciembre. Nombres anónimos descartados.
 T231 y T234 READY; T023 y T186 siguen READY. T243 espera la lista de exámenes que faltan.
 T223/T224/T225 instalados (T226); T227, T229 y T235 compilados, pendientes de instalación.
 2.1.0 publicada el 1 de diciembre (proyección remota, `label`, `informe.html`); CI y Release validation en verde.

@@ -60,3 +60,4 @@ Solo decisiones **cerradas**. Lo que sigue abierto está en
 - [ADR-0045 · Proyección de la matriz en otro equipo de la red](0045-proyeccion-remota.md).
 - [ADR-0046 · Nombre corto de una comprobación para proyectar](0046-nombre-corto-de-comprobacion.md).
 - [ADR-0047 · El informe final se entrega como `informe.html`](0047-informe-final-como-informe-html.md).
+- [ADR-0048 · «Equipo no disponible» en la proyección remota](0048-equipo-no-disponible-en-la-proyeccion.md).

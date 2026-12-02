@@ -1,4 +1,4 @@
-import type { RunResult } from '../../../shared/artifact'
+import type { RunResult, StudentResult } from '../../../shared/artifact'
 import type { SavedExam } from '../../../shared/exam-record'
 import type { CellState, GradeTone, ProjectionRound, ProjectionSnapshot } from '../../../shared/projection'
 import type { ExamMode } from './exam'
@@ -15,7 +15,8 @@ import type { Scale } from './scale'
  * What the classroom PC may see (ADR-0045), decided here on the laptop.
  *
  * Every field is copied by name into the whitelist: names, check wording and
- * weight, the academic state of each cell and the grade on show. Hidden
+ * weight, the academic state of each cell, the grade on show and whether the
+ * machine could be reached at all. Hidden
  * students are left out, not hidden later. Check wording goes through the same
  * machine masking as the projector mode, because a teacher may have written
  * an address into it. When the exam gives a check a short name (`label`,
@@ -51,6 +52,7 @@ export function projectionSnapshot(
       grade: score.value === null ? '' : score.text,
       label: best.label || (score.kind === 'provisional' ? 'Provisional' : look.label),
       tone,
+      unreachable: unreachable(student),
       cells: matrix.rows.map((row): CellState => row.cells[column]?.status ?? 'EMPTY')
     }
   })
@@ -80,6 +82,16 @@ export function projectionRound(
   if (exam.active) return { state: 'running', pass: roundsDone + 1, nextAt: null }
   if (recordState === 'PAUSED') return { state: 'paused', pass: roundsDone, nextAt: null }
   return null
+}
+
+/**
+ * The machine never answered in this run (ADR-0048): every check unevaluated
+ * because the connection could not be opened. Refused credentials, timeouts
+ * and cuts halfway do not count: the machine was there.
+ */
+function unreachable(student: StudentResult): boolean {
+  return student.checks.length > 0 &&
+    student.checks.every((c) => c.status === 'UNEVALUATED' && c.cause === 'CONNECT_FAILED')
 }
 
 function projectionTitle(artifact: RunResult, saved: SavedExam | null, projectName: string | null): string {

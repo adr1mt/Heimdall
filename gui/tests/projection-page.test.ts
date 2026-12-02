@@ -318,6 +318,27 @@ describe('projection page', () => {
     expect(p.byId.tip.hidden).toBe(true)
   })
 
+  it('says «Equipo no disponible» once under the name and dims that column (ADR-0048)', async () => {
+    const down = { ...SNAPSHOT, students: [SNAPSHOT.students[0], { name: 'Carla', grade: '', label: 'Sin nota final', tone: 'neutral', unreachable: true, cells: ['UNEVALUATED', 'UNEVALUATED'] }] }
+    const p = start(down)
+    await vi.advanceTimersByTimeAsync(0)
+    const [ana, carla] = p.byId.m.tHead!.children[0].children.slice(1)
+    expect(carla.textContent).toBe('CarlaEquipo no disponible')
+    expect(carla.title).toBe('Carla · Equipo no disponible')
+    expect(ana.textContent).toBe('Ana')
+    const rows = checkRows(p)
+    // Still unevaluated, still shown: only dimmed, with the reason in words.
+    expect(rows.map((r) => r.children[2].className)).toEqual(['down', 'down'])
+    expect(rows.map((r) => r.children[2].textContent)).toEqual(['?', '?'])
+    expect(rows.map((r) => r.children[1].className)).toEqual(['', ''])
+    rows[1].children[2].fire('mouseenter')
+    expect(parts(p)[2]).toBe('?Sin evaluar: equipo no disponible (no cuenta como fallo)')
+    rows[1].children[2].fire('mouseleave')
+    // Ana's own «?» keeps the usual wording.
+    rows[1].children[1].fire('mouseenter')
+    expect(parts(p)[2]).toBe('?Sin evaluar (problema técnico, no cuenta como fallo)')
+  })
+
   it('lights up only the column over a name, with no tooltip', async () => {
     const p = start()
     await vi.advanceTimersByTimeAsync(0)

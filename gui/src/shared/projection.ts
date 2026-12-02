@@ -2,7 +2,8 @@
  * Remote projection (ADR-0045): what may leave the teacher's laptop.
  *
  * The snapshot is a whitelist. It carries the names, the checks, the academic
- * state of each cell and the grade on show, and nothing else: no address, host,
+ * state of each cell, the grade on show and whether the machine could be
+ * reached (ADR-0048), and nothing else: no address, host,
  * user, command, output, technical cause or warning has a field to travel in.
  * The renderer builds it; the main process passes it through `cleanSnapshot`
  * again before serving it, so a mistake on one side cannot widen what is sent.
@@ -17,6 +18,11 @@ export interface ProjectionStudent {
   /** «Mejor nota», «Provisional», «Sin evaluar»… */
   label: string
   tone: GradeTone
+  /**
+   * The machine could not be reached at all in this run (ADR-0048): a yes or
+   * no, never the cause behind it.
+   */
+  unreachable: boolean
   cells: CellState[]
 }
 
@@ -114,6 +120,7 @@ export function cleanSnapshot(raw: unknown): ProjectionSnapshot | null {
       grade: text(student.grade, 12),
       label: text(student.label, 40),
       tone: TONES.has(student.tone as GradeTone) ? (student.tone as GradeTone) : 'neutral',
+      unreachable: student.unreachable === true,
       cells: checks.map((_, i) => (CELLS.has(cells[i] as CellState) ? (cells[i] as CellState) : 'EMPTY'))
     }
   })
