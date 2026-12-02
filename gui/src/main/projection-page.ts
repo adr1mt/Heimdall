@@ -8,7 +8,8 @@
  * Student names and grade labels stay horizontal and whole: one that does not
  * fit gets a smaller font of its own before it is ever cut, because two
  * students with the same first words must still tell their columns apart and
- * «Provisional» must read as one word.
+ * «Sin nota final» must read as one phrase. «Provisional» is never shown under
+ * a grade: the row caption says it once for the class (T248).
  */
 export const PAGE_HTML = `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -266,12 +267,13 @@ function draw(s) {
   })
   const gradeLabel = ['Mejor nota', 'Nota final'].find((label) => s.students.some((st) => st.label === label))
   const grades = el('tr', 'grade')
-  const caption = el('th', 'check', (gradeLabel || 'Nota') + ' sobre ' + s.max)
+  const provisional = s.students.some((st) => st.label === 'Provisional')
+  const caption = el('th', 'check', (gradeLabel || (provisional ? 'Nota provisional' : 'Nota')) + ' sobre ' + s.max)
   caption.scope = 'row'; grades.append(caption)
   s.students.forEach((st, j) => {
     const td = el('td')
     td.append(el('span', 'g ' + st.tone, st.grade || '—'))
-    if (st.label && st.label !== gradeLabel) { const l = el('span', 'l ' + st.tone, st.label); labels.push(l); td.append(l) }
+    if (st.label && st.label !== gradeLabel && st.label !== 'Provisional') { const l = el('span', 'l ' + st.tone, st.label); labels.push(l); td.append(l) }
     grades.append(td); columns[j].push(td)
   })
   head.append(header, grades); table.append(head)

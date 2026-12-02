@@ -1223,3 +1223,7 @@ ADR-0048: cada alumno proyectado lleva un booleano `unreachable`, verdadero solo
 ## T247 · Progreso de la vuelta en la proyección (2026-12-02)
 
 ADR-0049: el reloj proyectado lleva `progress` con dos enteros (terminados, total) solo mientras corrige. No cuentan excluidos ni ocultos. El proceso principal los revalida (0 ≤ terminados ≤ total ≤ 200). La página enseña «8 de 15» en el hueco de la cuenta atrás. Completa ADR-0045.
+
+## T248 · Sin «Provisional» bajo cada nota proyectada (2026-12-02)
+
+A petición del profesor, la proyección remota deja de repetir «Provisional» bajo cada nota; el título de la fila dice «Nota provisional sobre N» cuando procede. Sustituye ese punto de los criterios de T240. La GUI de escritorio no cambia.

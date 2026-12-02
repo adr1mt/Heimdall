@@ -187,8 +187,9 @@ describe('projection page', () => {
     await vi.advanceTimersByTimeAsync(0)
     const [, head, body] = p.byId.m.children
     expect(head.tag).toBe('thead')
-    expect(head.children.map((r) => r.children[0].textContent)).toEqual(['Comprobación', 'Nota sobre 10'])
-    expect(head.children[1].textContent).toContain('7,5Provisional')
+    expect(head.children.map((r) => r.children[0].textContent)).toEqual(['Comprobación', 'Nota provisional sobre 10'])
+    // «Provisional» once, in the row caption, never under each grade (T248).
+    expect(head.children[1].children[1].textContent).toBe('7,5')
     expect(head.children[1].textContent).toContain('—Sin nota final')
     expect(body.children).toHaveLength(2)
     expect(body.children[1].textContent).toBe('Puerto abierto×2?·')
@@ -209,7 +210,16 @@ describe('projection page', () => {
     })
     await vi.advanceTimersByTimeAsync(2000)
     const grades = p.byId.m.tHead!.children[1]
-    expect(grades.children.map((c) => c.textContent)).toEqual(['Mejor nota sobre 10', '0,0', '7,5Provisional', '—Sin nota final', '10,0'])
+    expect(grades.children.map((c) => c.textContent)).toEqual(['Mejor nota sobre 10', '0,0', '7,5', '—Sin nota final', '10,0'])
+  })
+
+  it('says «Nota sobre 10» when nobody is provisional', async () => {
+    const p = start({ ...SNAPSHOT, students: [{ ...SNAPSHOT.students[0], label: 'Nota final', tone: 'pass' }, SNAPSHOT.students[1]] })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(p.byId.m.tHead!.children[1].children[0].textContent).toBe('Nota final sobre 10')
+    const q = start({ ...SNAPSHOT, students: [SNAPSHOT.students[1]] })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(q.byId.m.tHead!.children[1].children[0].textContent).toBe('Nota sobre 10')
   })
 
   it('accentuates only cells whose status changed in the same matrix', async () => {
@@ -279,14 +289,14 @@ describe('projection page', () => {
     Object.defineProperty(ana, 'clientWidth', { value: 89 })
     Object.defineProperty(bruno, 'scrollWidth', { value: 500 })
     Object.defineProperty(bruno, 'clientWidth', { value: 89 })
-    const label = p.byId.m.tHead!.children[1].children[1].children[1]
-    expect(label.textContent).toBe('Provisional')
+    const label = p.byId.m.tHead!.children[1].children[2].children[1]
+    expect(label.textContent).toBe('Sin nota final')
     Object.defineProperty(label, 'scrollWidth', { get: () => parseFloat(label.style.fontSize || '19') * 6 })
     Object.defineProperty(label, 'clientWidth', { value: 89 })
     p.byId.fit.fire('click'); p.byId.fit.fire('click')
     expect(p.byId.view.style.properties.get('--u')).toBe('1')
     expect(label.style.fontSize).toBe('15px')
-    expect(label.className).toBe('l pending')
+    expect(label.className).toBe('l neutral')
     expect(ana.style.fontSize).toBe('15px') // 90 px: within the 1 px rounding allowance
     expect(ana.className).toBe('')
     expect(bruno.style.fontSize).toBe('12px')
@@ -323,7 +333,7 @@ describe('projection page', () => {
     expect(parts(p)).toEqual(['Ana', 'Puerto abierto', '?Sin evaluar (problema técnico, no cuenta como fallo)'])
     expect(p.byId.tip.title).toBe('')
     expect(lit(p, 'hr')).toEqual(['tr:Puerto abierto×2?·'])
-    expect(lit(p, 'hc')).toEqual(['th:Ana', 'td:7,5Provisional', 'td:✓', 'td:?'])
+    expect(lit(p, 'hc')).toEqual(['th:Ana', 'td:7,5', 'td:✓', 'td:?'])
     expect(lit(p, 'on')).toEqual(['span:?'])
     // Right of the cell, centred on it, as a transform: no layout change.
     expect(p.byId.tip.style.transform).toBe('translate(150px,275px)')

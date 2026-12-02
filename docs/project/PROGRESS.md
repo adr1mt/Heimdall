@@ -4,6 +4,7 @@
 
 ## Última sesión
 **T247:** mientras corrige una vuelta, la proyección dice cuántos alumnos van terminados: «8 de 15» en el hueco del reloj. Solo viajan esos dos números. [Decisión](../adr/0049-progreso-de-la-vuelta-en-la-proyeccion.md). [Evidencia](../reviews/evidence/T247/RESULTADOS.md). Sin probar en la app instalada.
+**T248:** la proyección ya no repite «Provisional» bajo cada nota; lo dice una vez el título de la fila.
 **T245:** si la pizarra pierde la conexión con el portátil, la matriz se sigue leyendo, la cabecera dice la hora de los últimos datos y el reloj se para. [Evidencia](../reviews/evidence/T245/RESULTADOS.md).
 **T244:** en la proyección, un alumno con la máquina apagada sale con «Equipo no disponible» bajo su nombre y sus «?» atenuados, sin columna naranja. Solo viaja un sí/no, nunca la causa. [Decisión](../adr/0048-equipo-no-disponible-en-la-proyeccion.md). [Evidencia](../reviews/evidence/T244/RESULTADOS.md). Sin probar en la app instalada.
 **T084/T070:** Heimdall ya corrige exámenes reales en el aula: RA1 (DHCP con Kea) y RA2 (DNS, dos clases, 1 de diciembre), sin fallos ni pasos a mano. El resto de exámenes del curso pasa a T243.
@@ -12,7 +13,6 @@
 **T238:** cada comprobación puede llevar un nombre corto (`label`, máx. 40 caracteres) que la proyección enseña en lugar de la descripción. [Decisión](../adr/0046-nombre-corto-de-comprobacion.md).
 **T236:** proyectar la matriz en el navegador de otro equipo de la wifi, con permiso del profesor y lista blanca de datos. [Decisión](../adr/0045-proyeccion-remota.md). Probada en un PC real de la red; sin probar aún en la app instalada.
 **T237:** página de proyección para proyector: encaja en pantalla, colores sólidos, nota arriba, indicador en directo, aguanta cortes de 30 s, leyenda y título proyecto · clase. Aspecto de Heimdall GUI con resaltado al pasar el ratón. **T239:** reloj de próxima vuelta del modo examen.
-**T230:** exportación HTML local y ZIP individual importado en Moodle 4.5.16+. Paquetes locales verificados, pendientes de instalación. [Evidencia](../reviews/evidence/T230/RESULTADOS.md).
 **Aplicación genérica:** exámenes YAML con comandos o valores y aserciones. [Decisión](../adr/0044-examen-declarativo.md).
 **T229:** YAML de examen e inventario en inglés. Las clases antiguas conservan sus columnas propias.
 El editor permite renombrar las que coinciden con claves del aula antes de corregir.

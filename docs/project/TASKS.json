@@ -5843,6 +5843,27 @@
       "out_of_scope": ["Motor, cálculo de notas, nombres anónimos (descartado por Adrià el 2026-12-02)."],
       "tests": ["gui/tests/projection-page.test.ts", "gui/tests/remote-projection.test.ts", "Chromium con datos ficticios a 1920×1080", "npm test, typecheck"],
       "notes": "Separada de T245 el 2026-12-02. Toca el contrato de datos proyectados: tarea sola, commit propio. El progreso ya existe en la GUI (estado de la ejecución, contador de alumnos terminados). Hecha el 2026-12-02; decisión en ADR-0049 y evidencia en docs/reviews/evidence/T247/RESULTADOS.md."
+    },
+    {
+      "id": "T248",
+      "title": "Proyección: quitar «Provisional» bajo cada nota",
+      "phase": 9,
+      "status": "DONE",
+      "priority": "P2",
+      "depends_on": ["T240"],
+      "goal": "Menos ruido en la fila de notas proyectada, a petición de Adrià tras ver el vídeo de T244, T245 y T247.",
+      "scope": [
+        "La página de proyección no muestra «Provisional» bajo ninguna nota.",
+        "Si alguna nota es provisional y no hay una etiqueta común, el título de la fila dice «Nota provisional sobre N»."
+      ],
+      "acceptance": [
+        "Con notas provisionales, cada celda muestra solo la cifra y el título de la fila dice «Nota provisional sobre 10».",
+        "«Mejor nota» y «Nota final» comunes siguen en el título; «Sin nota final» sigue bajo su nota.",
+        "Sin notas provisionales el título es «Nota sobre 10»."
+      ],
+      "out_of_scope": ["GUI de escritorio, datos proyectados, motor y cálculo de notas."],
+      "tests": ["gui/tests/projection-page.test.ts", "npm test, typecheck"],
+      "notes": "Cambia el criterio de T240 que pedía conservar la indicación «Provisional» en cada nota: lo decide Adrià el 2026-12-02. La instantánea sigue llevando la etiqueta; solo la página deja de pintarla."
     }
   ]
 }
