@@ -381,12 +381,38 @@ describe('projection page', () => {
     await vi.advanceTimersByTimeAsync(10_000)
     expect(shown(p)).toBe(true)
     expect(p.byId.view.className).toBe('offline')
-    expect(p.byId.live.textContent).toBe('Sin conexión con el portátil · reintentando')
+    expect(p.byId.live.textContent).toBe('Sin conexión con el portátil · datos de las 10:42:07 · reintentando')
     expect(table(p)).toContain('Servicio activo')
     p.answer({ status: 204 })
     await vi.advanceTimersByTimeAsync(2000)
     expect(p.byId.view.className).toBe('')
     expect(p.byId.live.textContent).toMatch(/^En directo · actualizado 10:42:1\d$/)
+  })
+
+  it('dims the table only slightly on a cut, so it still reads (T245)', () => {
+    const dim = Number(PAGE_HTML.match(/#view\.offline #grid\{opacity:([.\d]+)\}/)?.[1])
+    expect(dim).toBeGreaterThanOrEqual(0.8)
+    expect(dim).toBeLessThan(1)
+  })
+
+  it('stops the countdown while the laptop is out of reach and resumes with it', async () => {
+    const p = start({ ...SNAPSHOT, round: { state: 'waiting', pass: 2, left: 272 } })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(p.byId['round-time'].textContent).toBe('04:32')
+    p.answer({ status: 204 })
+    await vi.advanceTimersByTimeAsync(4_000)
+    expect(p.byId['round-time'].textContent).toBe('04:28')
+    p.answer('network-error')
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(p.byId.view.className).toBe('offline')
+    // Frozen at the last answer (10:42:11), not running on in the dark.
+    expect(p.byId['round-time'].textContent).toBe('04:28')
+    expect(p.byId.live.textContent).toBe('Sin conexión con el portátil · datos de las 10:42:11 · reintentando')
+    p.answer({ status: 204 })
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(p.byId.view.className).toBe('')
+    // Back in touch, the laptop's time is the truth again.
+    expect(p.byId['round-time'].textContent).toMatch(/^04:0\d$/)
   })
 
   it('gives up after 30 seconds without contact', async () => {

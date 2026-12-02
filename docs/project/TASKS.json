@@ -5787,24 +5787,22 @@
     },
     {
       "id": "T245",
-      "title": "Proyección: progreso de la vuelta y corte de conexión legible",
+      "title": "Proyección: corte de conexión legible",
       "phase": 9,
-      "status": "READY",
+      "status": "DONE",
       "priority": "P2",
       "depends_on": ["T240"],
-      "goal": "Que la clase sepa cuánto falta de la vuelta en curso y pueda seguir leyendo la matriz si se corta la conexión.",
+      "goal": "Que la clase pueda seguir leyendo la matriz si se corta la conexión con el portátil.",
       "scope": [
-        "Durante la vuelta, mostrar en el hueco del reloj cuántos alumnos van corregidos de cuántos.",
         "Al perder la conexión, atenuar muy poco la matriz, enseñar la hora de los últimos datos y congelar la cuenta atrás."
       ],
       "acceptance": [
-        "Con 15 alumnos ficticios y 8 terminados, la cabecera muestra «8 de 15» mientras corrige.",
         "Sin conexión, la matriz conserva un contraste legible y la cabecera dice a qué hora llegaron los últimos datos.",
         "Sin conexión, la cuenta atrás no sigue bajando; al volver, se retoma con el dato nuevo."
       ],
       "out_of_scope": ["Motor, cálculo de notas, nombres anónimos (descartado por Adrià el 2026-12-02)."],
       "tests": ["gui/tests/projection-page.test.ts", "Chromium con datos ficticios a 1920×1080", "npm test, typecheck"],
-      "notes": "Sale de la auditoría UX/UI del 2026-12-01. Si el progreso exige un dato nuevo en lo proyectado, sale de esta tarea y va sola."
+      "notes": "Sale de la auditoría UX/UI del 2026-12-01. El progreso de la vuelta exige un dato nuevo en lo proyectado: se separó a T247 el 2026-12-02. Hecha el 2026-12-02; evidencia en docs/reviews/evidence/T245/RESULTADOS.md."
     },
     {
       "id": "T246",
@@ -5824,6 +5822,27 @@
       "out_of_scope": ["Cambiar el aspecto antes de la prueba."],
       "tests": ["Prueba en el aula con la pizarra digital"],
       "notes": "La ejecuta Adrià. La auditoría del 2026-12-01, tras ver una foto de la pizarra, pedía colores intensos; T240 eligió fondos suaves después."
+    },
+    {
+      "id": "T247",
+      "title": "Proyección: progreso de la vuelta en curso",
+      "phase": 9,
+      "status": "READY",
+      "priority": "P2",
+      "depends_on": ["T240"],
+      "goal": "Que la clase sepa cuánto falta de la vuelta en curso sin preguntar al profesor.",
+      "scope": [
+        "Añadir al reloj proyectado cuántos alumnos van terminados y cuántos hay, con un ADR que amplíe la lista blanca de ADR-0045.",
+        "Mostrarlo en el hueco del reloj mientras corrige: «8 de 15»."
+      ],
+      "acceptance": [
+        "Con 15 alumnos ficticios y 8 terminados, la cabecera muestra «8 de 15» mientras corrige.",
+        "Fuera de una vuelta en curso no aparece.",
+        "Solo viajan dos enteros acotados; el test de lista blanca lo comprueba y el proceso principal los revalida."
+      ],
+      "out_of_scope": ["Motor, cálculo de notas, nombres anónimos (descartado por Adrià el 2026-12-02)."],
+      "tests": ["gui/tests/projection-page.test.ts", "gui/tests/remote-projection.test.ts", "Chromium con datos ficticios a 1920×1080", "npm test, typecheck"],
+      "notes": "Separada de T245 el 2026-12-02. Toca el contrato de datos proyectados: tarea sola, commit propio. El progreso ya existe en la GUI (estado de la ejecución, contador de alumnos terminados)."
     }
   ]
 }

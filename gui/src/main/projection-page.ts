@@ -49,7 +49,7 @@ h1{font-size:clamp(23px,1.9vw,36px);line-height:1.12;font-weight:700;letter-spac
 .controls svg{width:21px;height:21px}
 #fullscreen[aria-pressed=true] .expand,#fullscreen[aria-pressed=false] .collapse,#fit[aria-pressed=true] .stretch,#fit[aria-pressed=false] .relax{display:none}
 #grid{flex:1 1 auto;min-height:0;overflow:auto;scrollbar-gutter:stable;border-radius:5px;transition:opacity .2s ease-out}
-#view.offline #grid{opacity:.55}
+#view.offline #grid{opacity:.85}
 #m{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:calc(var(--check-width) + var(--students) * var(--student-min));background:var(--paper)}
 .check-col{width:var(--check-width)}
 th,td{text-align:center;vertical-align:middle;line-height:1.15;padding:0 4px}
@@ -175,7 +175,8 @@ function waiting(key) {
 }
 function mmss(sec) { return two(Math.floor(sec / 60)) + ':' + two(sec % 60) }
 // The laptop sends seconds left, never its clock: the countdown runs on this
-// PC's own elapsed time since the answer arrived.
+// PC's own elapsed time since the answer arrived. Without contact it stops at
+// the last moment the laptop answered: nobody knows whether the round moved.
 function showRound() {
   let label = '', time = ''
   if (round?.state === 'running') {
@@ -183,7 +184,8 @@ function showRound() {
   } else if (round?.state === 'paused') {
     label = 'Examen en pausa'
   } else if (typeof round?.left === 'number') {
-    const left = Math.max(0, round.left - Math.floor((Date.now() - roundAt) / 1000))
+    const now = failing ? Math.max(roundAt, lastOk) : Date.now()
+    const left = Math.max(0, round.left - Math.floor((now - roundAt) / 1000))
     label = left > 0 ? 'Próxima corrección' : 'Empieza la vuelta…'
     if (left > 0) time = mmss(left)
   }
@@ -195,12 +197,12 @@ function showRound() {
 function status() {
   view.className = failing ? 'offline' : ''
   live.className = failing ? 'live lost' : 'live'
-  live.textContent = failing ? 'Sin conexión con el portátil · reintentando' : 'En directo · actualizado ' + clock(lastOk)
+  live.textContent = failing ? 'Sin conexión con el portátil · datos de las ' + clock(lastOk) + ' · reintentando' : 'En directo · actualizado ' + clock(lastOk)
   live.title = live.textContent
 }
-function contact() { lastOk = Date.now(); failing = false; if (shown) status() }
+function contact() { lastOk = Date.now(); failing = false; if (shown) { status(); showRound() } }
 function lost() {
-  if (shown && Date.now() - lastOk <= LOST_MS) { failing = true; status(); return }
+  if (shown && Date.now() - lastOk <= LOST_MS) { failing = true; status(); showRound(); return }
   version = -1; waiting('off')
 }
 // Hover: the row, the column and the chip under the pointer light up, and a
