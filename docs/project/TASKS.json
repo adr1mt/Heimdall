@@ -1201,9 +1201,9 @@
     },
     {
       "id": "T070",
-      "title": "Rehacer los examenes del curso en formato nativo",
+      "title": "Rehacer en formato nativo los examenes de RA1 y RA2",
       "phase": 8,
-      "status": "READY",
+      "status": "DONE",
       "priority": "P1",
       "depends_on": [
         "T053"
@@ -1217,11 +1217,11 @@
         "Migrador automatico de proyectos Teuton: retirado por ADR-0016"
       ],
       "acceptance": [
-        "Cada examen del curso corre completo contra el laboratorio",
+        "Cada examen de RA1 y RA2 corre completo contra las maquinas del aula",
         "La lista de construcciones que no se han podido expresar esta escrita, o esta vacia"
       ],
       "tests": [],
-      "notes": "Los examenes son material real de aula: no se inventan datos ni notas."
+      "notes": "Los examenes son material real de aula: no se inventan datos ni notas. 2026-12-02: dividida. Hechos ra1-dhcp-kea y ra2-dns, corregidos en el aula sin fallos segun Adria: lista de construcciones vacia. Existen tambien ra1-v2 y ra1-recuperacio, sin confirmar. El resto del curso pasa a T243."
     },
     {
       "id": "T071",
@@ -1389,7 +1389,7 @@
       "id": "T084",
       "title": "Corregir un examen real de aula con Heimdall",
       "phase": 9,
-      "status": "BLOCKED",
+      "status": "DONE",
       "priority": "P1",
       "depends_on": [
         "T070",
@@ -1407,7 +1407,7 @@
         "Un examen real corregido, con sus notas, sin intervencion manual"
       ],
       "tests": [],
-      "notes": "Cuarta parte de T080. La ejecuta Adria: necesita aula y alumnado reales."
+      "notes": "Cuarta parte de T080. La ejecuta Adria: necesita aula y alumnado reales. 2026-12-02: hecha. Adria corrigio en el aula RA1 (DHCP con Kea) y RA2 (DNS, dos clases, 2026-12-01) de principio a fin, sin intervencion manual ni fallos. Evidencia fuera del repositorio: copias de la GUI en el equipo del profesor (datos de alumnado)."
     },
     {
       "id": "T061",
@@ -5742,6 +5742,26 @@
       ],
       "tests": ["gui/tests (servidor de proyección)", "Prueba en el aula con la PDI"],
       "notes": "Bloqueada hasta probar en la wifi del aula: muchas redes de centro filtran mDNS. Avahi y avahi-utils ya están en el portátil del profesor (2026-12-01)."
+    },
+    {
+      "id": "T243",
+      "title": "Rehacer en formato nativo el resto de examenes del curso",
+      "phase": 8,
+      "status": "BLOCKED",
+      "priority": "P2",
+      "depends_on": ["T070"],
+      "goal": "Tener en formato Heimdall los examenes del curso que aun no lo estan.",
+      "scope": [
+        "Reescribir cada examen pendiente como examen.yaml y aula.yaml",
+        "Anotar lo que el formato nativo no sabe expresar todavia, como tarea"
+      ],
+      "out_of_scope": ["Migrador automatico de proyectos Teuton: retirado por ADR-0016"],
+      "acceptance": [
+        "Cada examen pendiente corre completo contra las maquinas del aula",
+        "La lista de construcciones que no se han podido expresar esta escrita, o esta vacia"
+      ],
+      "tests": [],
+      "notes": "Separada de T070 el 2026-12-02. Bloqueada hasta que Adria diga que examenes quedan. Material real de aula: no se inventa."
     }
   ]
 }

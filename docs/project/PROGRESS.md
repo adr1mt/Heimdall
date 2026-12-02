@@ -1,8 +1,9 @@
 # Estado del proyecto
 
-**Actualizado**: 2026-12-01 · **Fase**: 9 — Endurecimiento y publicación
+**Actualizado**: 2026-12-02 · **Fase**: 9 — Endurecimiento y publicación
 
 ## Última sesión
+**T084/T070:** Heimdall ya corrige exámenes reales en el aula: RA1 (DHCP con Kea) y RA2 (DNS, dos clases, 1 de diciembre), sin fallos ni pasos a mano. El resto de exámenes del curso pasa a T243.
 **Informe final:** se entrega como `informe.html`, sin cifras en el nombre, y reemplaza el anterior. [Decisión](../adr/0047-informe-final-como-informe-html.md).
 **T240/T241:** proyección remota con cabecera clara, cuenta atrás e iconos de fondo suave. Con pocos alumnos la letra crece hasta llenar la pantalla; los nombres y «Provisional» se reducen antes de cortarse, y el «×2» ya no se pierde. Chromium: 5×15 y 15×35 a 1920 × 1080 sin desplazamiento. [Pruebas](../../gui/tests/projection-page.test.ts).
 **T238:** cada comprobación puede llevar un nombre corto (`label`, máx. 40 caracteres) que la proyección enseña en lugar de la descripción. [Decisión](../adr/0046-nombre-corto-de-comprobacion.md).
@@ -10,7 +11,6 @@
 **T237:** página de proyección para proyector: encaja en pantalla, colores sólidos, nota arriba, indicador en directo, aguanta cortes de 30 s, leyenda y título proyecto · clase. Aspecto de Heimdall GUI con resaltado al pasar el ratón. **T239:** reloj de próxima vuelta del modo examen.
 **T230:** exportación HTML local y ZIP individual importado en Moodle 4.5.16+. Paquetes locales verificados, pendientes de instalación. [Evidencia](../reviews/evidence/T230/RESULTADOS.md).
 **Aplicación genérica:** exámenes YAML con comandos o valores y aserciones. [Decisión](../adr/0044-examen-declarativo.md).
-**T228:** actualizaciones publicadas en 1.0.2. [Evidencia](../reviews/evidence/T228/RESULTADOS.md).
 **T229:** YAML de examen e inventario en inglés. Las clases antiguas conservan sus columnas propias.
 El editor permite renombrar las que coinciden con claves del aula antes de corregir.
 [Formato y decisión](../adr/0042-yaml-en-ingles.md). Compilado, pendiente de instalación.
@@ -55,6 +55,6 @@ por alumno, sin afectar notas por SSH. Exportación CSV/Moodle conservada.
 
 ## Siguiente trabajo
 
-T231 y T234 READY; T070, T023 y T186 siguen READY. T084 espera aula.
+T231 y T234 READY; T023 y T186 siguen READY. T243 espera la lista de exámenes que faltan.
 T223/T224/T225 instalados (T226); T227, T229 y T235 compilados, pendientes de instalación.
 2.1.0 publicada el 1 de diciembre (proyección remota, `label`, `informe.html`); CI y Release validation en verde.
