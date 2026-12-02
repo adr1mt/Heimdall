@@ -21,6 +21,10 @@ import (
 // The order matters: the PLAN is resolved and the secrets are checked before
 // the first connection, so a configuration mistake ends with exit 2 and an
 // untouched var/, and never with a class full of UNEVALUATED checks.
+// runDial opens the machines of a run. Nil is the real SSH dialer; the tests
+// put a fake machine here, as deliverDial does for the reports.
+var runDial engine.Dialer
+
 func runCmd(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("run", flag.ContinueOnError)
 	fs.SetOutput(stderr)
@@ -134,6 +138,7 @@ func runCmd(args []string, stdout, stderr io.Writer) int {
 		HostConcurrency: *hostConcurrency,
 		Progress:        progressTo(stream),
 		Retry:           retry,
+		Dial:            runDial,
 		OnStudentDone: func(run *model.RunResult) error {
 			if err := writer.WritePartial(run); err != nil {
 				partialErr = err

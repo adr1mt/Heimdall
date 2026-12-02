@@ -93,6 +93,12 @@ un editor YAML con colores, números de línea y búsqueda. Puedes escribir el
 examen o pegarlo completo: grupos, comandos, expectativas y pesos se definen
 en ese mismo texto.
 
+Cada comprobación ejecuta un comando en la máquina del alumno. Lo que cambia de
+un alumno a otro (su dominio, su usuario) va en una columna de la clase y se
+escribe en el comando o en lo esperado como `${student.dominio}`. Las
+comprobaciones sin comando (`value:`) se retiraron en la 2.2.0: un examen que
+aún las tenga no se corrige y el editor dice en qué línea están.
+
 Si ya tienes el examen escrito, **Inicio → Abrir…** y elige su carpeta.
 
 **Guardar** (o **Ctrl+S**) valida y guarda el borrador visible. Si el YAML contiene
@@ -190,8 +196,7 @@ las notas y termine su copia automática. Si la copia falla, lo avisa antes de
 salir. Una terminación forzada del sistema puede interrumpir esta espera.
 
 Se admiten hasta 2000 comprobaciones por corrección (alumnos × comprobaciones)
-y 1 MiB de datos descriptivos resueltos. Una respuesta del inventario admite
-hasta 65536 bytes. Los avisos de tamaño aparecen antes de conectar. El examen
+y 1 MiB de datos descriptivos resueltos. Los avisos de tamaño aparecen antes de conectar. El examen
 necesita algún peso positivo; los diagnósticos con peso cero pueden acompañarlo.
 
 La evidencia guardada tiene un presupuesto uniforme para toda la clase. Si se

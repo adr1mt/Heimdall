@@ -100,16 +100,14 @@ export function roundProgress(students: readonly StudentProgress[], hiddenIds: r
 }
 
 /**
- * The machine never answered in this run (ADR-0048, ADR-0050): every check
- * that needs the machine is unevaluated because the connection could not be
- * opened. Questionnaire answers read from the class (`inventory` transport)
- * never touch the machine and do not count either way. Refused credentials,
- * timeouts and cuts halfway do not count: the machine was there.
+ * The machine never answered in this run (ADR-0048): every check is
+ * unevaluated because the connection could not be opened. Every check needs
+ * the machine since checks without one were retired (ADR-0051). Refused
+ * credentials, timeouts and cuts halfway do not count: the machine was there.
  */
 function unreachable(student: StudentResult): boolean {
-  const machine = student.checks.filter((c) => c.execution?.transport !== 'inventory')
-  return machine.length > 0 &&
-    machine.every((c) => c.status === 'UNEVALUATED' && c.cause === 'CONNECT_FAILED')
+  return student.checks.length > 0 &&
+    student.checks.every((c) => c.status === 'UNEVALUATED' && c.cause === 'CONNECT_FAILED')
 }
 
 function projectionTitle(artifact: RunResult, saved: SavedExam | null, projectName: string | null): string {

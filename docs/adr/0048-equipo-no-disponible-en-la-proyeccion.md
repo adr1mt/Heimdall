@@ -1,7 +1,7 @@
 # ADR-0048 · «Equipo no disponible» en la proyección remota
 
 Aceptada el 2 de diciembre de 2026. Completa ADR-0045 sin sustituirlo.
-Punto 2 sustituido por ADR-0050.
+Punto 2 sustituido por ADR-0050, que ADR-0051 retiró: vuelve a regir.
 
 ## Contexto
 

@@ -63,7 +63,6 @@ func deliverPlan(ids ...string) *plan.Plan {
 	p := &plan.Plan{ConnectTimeout: time.Second, Summary: model.PlanSummary{Concurrency: 4}}
 	for i, id := range ids {
 		p.Students = append(p.Students, plan.StudentPlan{ID: id, Name: id, Checks: []plan.ResolvedCheck{
-			{ID: "nota", Value: "x"}, // a check without a machine does not choose the host
 			{ID: "c1", Host: "host1", Target: plan.Host{IP: "127.1.2.3", Port: 2201 + i, User: "alumno", PasswordRef: "${AULA_PASSWORD}"}},
 		}})
 	}

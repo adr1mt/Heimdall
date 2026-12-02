@@ -11,10 +11,9 @@ describe('English-only authoring', () => {
   })
   it('writes English syntax while preserving teacher text and free fields', () => {
     const exam = emptyExam('Examen en español')
-    exam.hosts = []
-    exam.groups = [{ group: 'Respuestas', checks: [{ ...emptyCheck(''), id: 'c', description: 'Descripción', value: '${student.respuesta}', assertion: { kind: 'equals', value: 'sí' } }] }]
+    exam.groups = [{ group: 'Respuestas', checks: [{ ...emptyCheck('host1'), id: 'c', description: 'Descripción', cmd: ['cat', '/home/${student.respuesta}'], assertion: { kind: 'equals', value: 'sí' } }] }]
     const yaml = examYaml(exam)
-    expect(load(yaml)).toMatchObject({ exam: 'Examen en español', defaults: { weight: 1 }, groups: [{ group: 'Respuestas', checks: [{ description: 'Descripción', value: '${student.respuesta}', equals: 'sí' }] }] })
+    expect(load(yaml)).toMatchObject({ exam: 'Examen en español', defaults: { weight: 1 }, groups: [{ group: 'Respuestas', checks: [{ description: 'Descripción', on: 'host1', cmd: ['cat', '/home/${student.respuesta}'], equals: 'sí' }] }] })
     expect(readExam(yaml)).toEqual({ exam })
   })
   it('generates English inventory, preserving login values and reserving identity keys', () => {

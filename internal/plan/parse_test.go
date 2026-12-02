@@ -104,25 +104,6 @@ func TestParseExamExample(t *testing.T) {
 					},
 				},
 			},
-			{
-				Name: "Cuestionario",
-				Checks: []Check{
-					{
-						ID: "q-puerto-https", Line: 70,
-						Description: "Puerto por defecto de HTTPS",
-						Weight:      f(1), Timeout: d(20 * time.Second),
-						Value:  "${student.p1}",
-						Equals: s("443"),
-					},
-					{
-						ID: "q-mascara-24", Line: 75,
-						Description: "Máscara /24 en decimal",
-						Weight:      f(1), Timeout: d(20 * time.Second),
-						Value:  "${student.p3}",
-						Equals: s("255.255.255.0"),
-					},
-				},
-			},
 		},
 	}
 
@@ -146,8 +127,8 @@ func TestExamTotalWeightIsKnownAfterParsing(t *testing.T) {
 			count++
 		}
 	}
-	if count != 10 || total != 11 {
-		t.Errorf("checks=%d peso=%v, se esperaba 10 y 11", count, total)
+	if count != 8 || total != 9 {
+		t.Errorf("checks=%d peso=%v, se esperaba 8 y 9", count, total)
 	}
 }
 
@@ -171,23 +152,23 @@ func TestParseInventoryExample(t *testing.T) {
 				Line:  16,
 				Hosts: map[string]Host{"host1": {IP: "192.168.1.20", Port: 22, User: "usuario", PasswordRef: "${AULA_PASSWORD}"}},
 				Fields: map[string]string{
-					"subdominio": "ana", "p1": "443", "p3": "255.255.255.0",
+					"subdominio": "ana",
 				},
 			},
 			{
 				ID: "alumne02", Name: "Marc Oliva", MoodleID: "marc.oliva@elpuig.xeill.net",
-				Line:  25,
+				Line:  23,
 				Hosts: map[string]Host{"host1": {IP: "192.168.1.21", Port: 22, User: "marc", PasswordRef: "${AULA_PASSWORD}"}},
 				Fields: map[string]string{
-					"subdominio": "marc", "p1": "8443", "p3": "255.255.255.0",
+					"subdominio": "marc",
 				},
 			},
 			{
 				ID: "alumne03", Name: "Laia Puig", MoodleID: "laia.puig@elpuig.xeill.net",
-				Excluded: true, Line: 34,
+				Excluded: true, Line: 30,
 				Hosts: map[string]Host{"host1": {IP: "192.168.1.22", Port: 22, User: "usuario", PasswordRef: "${AULA_PASSWORD}"}},
 				Fields: map[string]string{
-					"subdominio": "laia", "p1": "443", "p3": "255.255.255.0",
+					"subdominio": "laia",
 				},
 			},
 		},

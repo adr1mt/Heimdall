@@ -12,10 +12,11 @@ import (
 // is corrected whole through the channel the GUI uses, which is always stdin.
 func TestRunCorrectsAClassroomWithoutPasswordsThroughStdin(t *testing.T) {
 	withStdin(t, strings.NewReader(`{"schema":1,"secrets":{}}`+"\n"))
+	withEchoMachines(t)
 
 	out := t.TempDir()
 	var stdout, stderr bytes.Buffer
-	if got := run([]string{"run", "--secrets=stdin", "--var=" + out, quizProject}, &stdout, &stderr); got != 0 {
+	if got := run([]string{"run", "--secrets=stdin", "--var=" + out, echoProject(t)}, &stdout, &stderr); got != 0 {
 		t.Fatalf("exit = %d, se esperaba 0 (%s)", got, stderr.String())
 	}
 	entries, err := os.ReadDir(out)

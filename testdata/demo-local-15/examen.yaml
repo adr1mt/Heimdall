@@ -1,28 +1,40 @@
-# Demostración local: alumnado ficticio, sin SSH ni comandos.
+# Demostración con el laboratorio: alumnado ficticio contra la máquina de
+# pruebas de `make lab` (127.1.2.3). Cada alumno trae en su ficha lo que se le
+# pidió configurar; la máquina es la misma para todos.
 exam: "Prueba sencilla · 15 alumnos"
-version: 1
-hosts: []
-defaults: { weight: 1 }
+version: 2
+hosts: [host1]
+defaults: { weight: 1, timeout: 10s }
 groups:
-  - group: "Cinco preguntas de redes"
+  - group: "Máquina del alumno"
     checks:
-      - id: p1
-        description: "Puerto de HTTPS"
-        value: "${student.p1}"
-        equals: "443"
-      - id: p2
-        description: "Puerto de SSH"
-        value: "${student.p2}"
-        equals: "22"
-      - id: p3
-        description: "Puerto de DNS"
-        value: "${student.p3}"
-        equals: "53"
-      - id: p4
-        description: "Protocolo que reparte direcciones IP"
-        value: "${student.p4}"
-        equals: "DHCP"
-      - id: p5
-        description: "Dirección de bucle local"
-        value: "${student.p5}"
-        equals: "127.0.0.1"
+      - id: nombre-equipo
+        description: "El equipo se llama como pide su ficha"
+        label: "Nombre del equipo"
+        on: host1
+        cmd: ["hostname"]
+        equals: "${student.equipo}"
+      - id: cuenta
+        description: "La sesión es de la cuenta asignada"
+        label: "Cuenta"
+        on: host1
+        cmd: ["id", "-un"]
+        equals: "${student.cuenta}"
+      - id: cuenta-invitada
+        description: "Existe la cuenta de invitado asignada"
+        label: "Invitado"
+        on: host1
+        cmd: ["getent", "passwd", "${student.invitado}"]
+        exit_code: 0
+      - id: sistema
+        description: "El sistema es el que pide la ficha"
+        label: "Sistema"
+        on: host1
+        cmd: ["cat", "/etc/os-release"]
+        contains: "${student.sistema}"
+      - id: fichero
+        description: "Existe el fichero de configuración asignado"
+        label: "Fichero"
+        on: host1
+        cmd: ["test", "-f", "${student.fichero}"]
+        exit_code: 0

@@ -138,8 +138,8 @@ groups:
     expect(examYaml(exam)).toContain('lines: 5')
   })
 
-  it('una comprobación sin comando conserva su valor del alumno', () => {
-    const exam = parse(`
+  it('un examen con value: no se lee y dice que se retiró (ADR-0051)', () => {
+    const read = readExam(`
 exam: "P"
 version: 1
 hosts: [host1]
@@ -151,13 +151,24 @@ groups:
         value: "\${student.p1}"
         equals: "443"
 `)
-    const [check] = allChecks(exam)
-    expect(check.value).toBe('${student.p1}')
-    expect(check.cmd).toEqual([])
-    // Y al escribirlo no se inventa ningún host ni ningún comando.
-    const yaml = examYaml(exam)
-    expect(yaml).not.toMatch(/^\s+cmd:/m)
-    expect(yaml).not.toMatch(/^\s+on:/m)
+    expect('problem' in read && read.problem).toContain('groups[1].checks[1]: la clave value: se ha retirado')
+  })
+
+  it('una comprobación sin comando se escribe con cmd vacío, sin perder nada', () => {
+    const exam = parse(`
+exam: "P"
+version: 1
+hosts: [host1]
+groups:
+  - group: "G"
+    checks:
+      - id: sin-comando
+        description: "A medias"
+        on: host1
+        equals: "443"
+`)
+    expect(allChecks(exam)[0].cmd).toEqual([])
+    expect(examYaml(exam)).toMatch(/^\s+cmd: \[\]/m)
   })
 
   it('conserva el label de la comprobación y no lo inventa (ADR-0046)', () => {
@@ -240,8 +251,8 @@ describe('lo que no se deja escribir', () => {
     expect(checkProblem(base({ on: 'host9' }), exam, [])).toMatch(/host9/)
   })
 
-  it('no deja una comprobación sin comando y sin valor', () => {
-    expect(checkProblem(base({ cmd: [], value: '' }), exam, [])).toMatch(/comando/)
+  it('no deja una comprobación sin comando', () => {
+    expect(checkProblem(base({ cmd: [] }), exam, [])).toMatch(/comando/)
   })
 
   it('exige un número en el código de salida y en el peso', () => {

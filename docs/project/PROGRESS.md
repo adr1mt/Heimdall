@@ -3,8 +3,9 @@
 **Actualizado**: 2026-12-02 · **Fase**: 9 — Endurecimiento y publicación
 
 ## Última sesión
+**T250:** Heimdall solo comprueba máquinas. Un examen con `value:` (preguntas sin máquina) ya no se corrige: motor y editor dicen fichero y línea. Las sesiones con comandos conservan su huella. Demo de 15 alumnos rehecha contra `make lab`, con Diego y Marcos sin máquina. [Decisión](../adr/0051-solo-comprobaciones-en-maquinas.md). Entra en la 2.2.0; falta recompilar e instalar.
 **T247:** mientras corrige una vuelta, la proyección dice cuántos alumnos van terminados: «8 de 15» en el hueco del reloj. Solo viajan esos dos números. [Decisión](../adr/0049-progreso-de-la-vuelta-en-la-proyeccion.md). [Evidencia](../reviews/evidence/T247/RESULTADOS.md). Sin probar en la app instalada.
-**T249:** «Equipo no disponible» sale también en exámenes con preguntas de cuestionario. [Decisión](../adr/0050-equipo-no-disponible-en-examenes-mixtos.md).
+**T249:** filtro de cuestionario para «Equipo no disponible»; retirado por T250.
 **T248:** la proyección ya no repite «Provisional» bajo cada nota; lo dice una vez el título de la fila.
 **T245:** si la pizarra pierde la conexión con el portátil, la matriz se sigue leyendo, la cabecera dice la hora de los últimos datos y el reloj se para. [Evidencia](../reviews/evidence/T245/RESULTADOS.md).
 **T244:** en la proyección, un alumno con la máquina apagada sale con «Equipo no disponible» bajo su nombre y sus «?» atenuados, sin columna naranja. Solo viaja un sí/no, nunca la causa. [Decisión](../adr/0048-equipo-no-disponible-en-la-proyeccion.md). [Evidencia](../reviews/evidence/T244/RESULTADOS.md). Sin probar en la app instalada.
@@ -14,13 +15,12 @@
 **T238:** cada comprobación puede llevar un nombre corto (`label`, máx. 40 caracteres) que la proyección enseña en lugar de la descripción. [Decisión](../adr/0046-nombre-corto-de-comprobacion.md).
 **T236:** proyectar la matriz en el navegador de otro equipo de la wifi, con permiso del profesor y lista blanca de datos. [Decisión](../adr/0045-proyeccion-remota.md). Probada en un PC real de la red; sin probar aún en la app instalada.
 **T237:** página de proyección para proyector: encaja en pantalla, colores sólidos, nota arriba, indicador en directo, aguanta cortes de 30 s, leyenda y título proyecto · clase. Aspecto de Heimdall GUI con resaltado al pasar el ratón. **T239:** reloj de próxima vuelta del modo examen.
-**Aplicación genérica:** exámenes YAML con comandos o valores y aserciones. [Decisión](../adr/0044-examen-declarativo.md).
+**Aplicación genérica:** exámenes YAML con comandos y aserciones. [Decisión](../adr/0044-examen-declarativo.md).
 **T229:** YAML de examen e inventario en inglés. Las clases antiguas conservan sus columnas propias. El editor permite renombrar las que coinciden con claves del aula antes de corregir.
 [Formato y decisión](../adr/0042-yaml-en-ingles.md). Compilado, pendiente de instalación.
 **T227 terminado:** controles de aula simplificados, ocultación compartida y preparación de otro examen con histórico conservado; pendiente de instalación.
 **T226 instalado y abierto desde el menú de Zorin:** T225 con motor embebido.
-Rutas y clase conservadas. Demo local sin SSH: 15 alumnos ficticios, 75 comprobaciones correctas. [Evidencia](../reviews/evidence/T226/RESULTADOS.md).
-
+Rutas y clase conservadas. Demo de 15 alumnos ficticios (hoy contra el laboratorio, T250). [Evidencia](../reviews/evidence/T226/RESULTADOS.md).
 **T225 terminado:** dependencias y empaquetado Linux actualizados, sin avisos npm; 643 pruebas GUI, motor/SSH y editor real correctos. [Evidencia](../reviews/evidence/T225/RESULTADOS.md).
 
 **T221 instalado:** Pausar conserva una sesión abierta
@@ -57,4 +57,4 @@ por alumno, sin afectar notas por SSH. Exportación CSV/Moodle conservada.
 T246 (prueba en la pizarra, la hace Adrià) READY, de la auditoría UX del 1 de diciembre. Nombres anónimos descartados.
 T231 y T234 READY; T023 y T186 siguen READY. T243 espera la lista de exámenes que faltan.
 T223/T224/T225 instalados (T226); T227, T229 y T235 compilados, pendientes de instalación.
-2.2.0 preparada y compilada el 2 de diciembre (T244, T245, T247, T248): instalada en el portátil de Adrià (copia previa en ~/Aplicaciones/Heimdall); sin publicar, README aún en 2.1.0.
+2.2.0 preparada y compilada el 2 de diciembre (T244, T245, T247, T248): instalada en el portátil de Adrià (copia previa en ~/Aplicaciones/Heimdall); sin publicar, README aún en 2.1.0. T250 entra en la 2.2.0: hay que recompilar y reinstalar (con permiso de Adrià).

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated": "2026-11-22",
+  "updated": "2026-12-02",
   "status_values": [
     "BLOCKED",
     "READY",
@@ -5885,6 +5885,47 @@
       "out_of_scope": ["Datos proyectados (sigue siendo un booleano), motor y cálculo de notas."],
       "tests": ["gui/tests/remote-projection.test.ts", "Prueba de la app instalada con el laboratorio"],
       "notes": "Lo destapó la prueba de la 2.2.0 instalada el 2026-12-02 (Diego y Marc ficticios sin aviso)."
+    },
+    {
+      "id": "T250",
+      "title": "Retirar las comprobaciones sin máquina (value:, M-11)",
+      "phase": 9,
+      "status": "DONE",
+      "priority": "P1",
+      "depends_on": [
+        "T249"
+      ],
+      "goal": "Heimdall solo comprueba máquinas. Retirar las preguntas que comparan un campo de la clase sin conectarse (value:, transport inventory), que nunca fueron una decisión de Adrià.",
+      "scope": [
+        "Motor: un examen con value: es error de PLAN con fichero y línea, exit 2, y un mensaje que dice que se retiró. Toda comprobación necesita cmd:.",
+        "Motor: se borra la evaluación sin máquina; ninguna ejecución nueva lleva transport inventory.",
+        "La huella del PLAN de los exámenes con comandos no cambia: las sesiones en curso no se separan.",
+        "GUI: el lector de exámenes rechaza value:, la ayuda deja de ofrecerlo y la proyección ya no filtra inventory (ADR-0050 retirado).",
+        "Ejemplos: fuera testdata/cuestionario y el grupo de cuestionario del ejemplo de formato; la demo de 15 alumnos se rehace contra el laboratorio podman, con dos máquinas apagadas.",
+        "Documentación: 02-FORMATO.md, 04-MODELO-RESULTADO.md, esquema, GUIA.md y notas de la 2.2.0. ADR nuevo que retira M-11."
+      ],
+      "acceptance": [
+        "Un examen con value: termina con exit 2 sin tocar ninguna máquina ni escribir en var/, y el mensaje lleva fichero, línea y la palabra «retirad».",
+        "Una comprobación sin cmd: es error de PLAN con fichero y línea.",
+        "grep de inventoryCheck y de transport inventory en internal/ y cmd/ sin código de evaluación vivo.",
+        "La huella del PLAN de testdata/proto (006f90b1…) y testdata/ra2 (b01367fc…) es la misma antes y después del cambio.",
+        "Los artefactos antiguos con transport inventory se siguen leyendo (corpus de testdata/artifacts intacto).",
+        "La GUI rechaza un examen con value: con un mensaje que dice que se retiró; la ayuda de aserciones no lo menciona.",
+        "La demo de 15 alumnos valida con el motor (heimdall check) y todas sus comprobaciones llevan cmd:.",
+        "make check, npm test y npm run typecheck en verde."
+      ],
+      "out_of_scope": [
+        "${student.campo} en argumentos y valores esperados (M-12), que se mantiene.",
+        "Recompilar o reinstalar la 2.2.0 en el portátil de Adrià; tocar ~/Aplicaciones, ~/Documentos/Heimdall o ~/.config/heimdall-gui."
+      ],
+      "tests": [
+        "internal/plan",
+        "internal/engine",
+        "cmd/heimdall",
+        "gui/tests/editor.test.ts",
+        "gui/tests/remote-projection.test.ts"
+      ],
+      "notes": "Decidido por Adrià el 2026-12-02 (1A error claro, 2A entra en la 2.2.0, 3A demo contra el laboratorio). Área crítica: formato del examen y contrato."
     }
   ]
 }

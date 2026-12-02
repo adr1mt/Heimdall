@@ -147,6 +147,10 @@ func checkKeys(node *yaml.Node, typ reflect.Type, what string, errs *[]error) {
 		for i := 0; i+1 < len(node.Content); i += 2 {
 			key, val := node.Content[i], node.Content[i+1]
 			field, known := fields[key.Value]
+			if !known && typ == reflect.TypeOf(Check{}) && key.Value == "value" {
+				*errs = append(*errs, errf(key.Line, "%s", retiredValue))
+				continue
+			}
 			if !known {
 				if !extras {
 					*errs = append(*errs, errf(key.Line, "clave desconocida %q", key.Value))
@@ -172,6 +176,13 @@ func checkKeys(node *yaml.Node, typ reflect.Type, what string, errs *[]error) {
 		}
 	}
 }
+
+// retiredValue explains value:, the check without a command that read a field
+// of the classroom instead of a machine (M-11, retired by ADR-0051). An old
+// exam gets the reason and the way out, not "unknown key".
+const retiredValue = "la clave value: se ha retirado: Heimdall solo comprueba máquinas. " +
+	"Cada comprobación ejecuta un comando (cmd:) en una máquina (on:); " +
+	"un dato del alumno puede ir dentro del comando o del valor esperado con ${student.campo}"
 
 var unmarshalerType = reflect.TypeOf((*yaml.Unmarshaler)(nil)).Elem()
 
@@ -255,9 +266,7 @@ func (e *Exam) applyDefaults() {
 	for g := range e.Groups {
 		for c := range e.Groups[g].Checks {
 			check := &e.Groups[g].Checks[c]
-			// A value: check runs nothing, so a default sudo does not reach it;
-			// only one the teacher wrote on the check itself is an error.
-			if check.Sudo == nil && e.Defaults.Sudo != nil && len(check.Cmd) > 0 {
+			if check.Sudo == nil && e.Defaults.Sudo != nil {
 				sudo := *e.Defaults.Sudo
 				check.Sudo = &sudo
 			}

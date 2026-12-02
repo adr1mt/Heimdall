@@ -1,5 +1,7 @@
 # ADR-0042 · YAML exclusivamente en inglés
 
+La clave `value` fue retirada por ADR-0051.
+
 - Estado: **aceptada** · 2026-11-05
 - Sustituye el idioma de las claves de `02-FORMATO.md` y la sintaxis de
   referencias de ADR-0004; mantiene sus garantías de denominador fijo.

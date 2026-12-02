@@ -135,7 +135,7 @@ type ExecutionResult struct {
     Host       string   `json:"host"`        // "host1"
     Address    string   `json:"address"`     // "192.168.1.20:22"
     User       string   `json:"user"`
-    Transport  string   `json:"transport"`   // "ssh" | "inventory"
+    Transport  string   `json:"transport"`   // "ssh"; "inventory" solo en artefactos anteriores a ADR-0051
     Command    []string `json:"command"`     // vector, ya sustituido y saneado
 
     StartedAt  time.Time `json:"started_at"`

@@ -105,20 +105,6 @@ describe('instantánea de la proyección remota', () => {
     expect(projectionSnapshot(run, null, [], scaleOf('10'), null).students[1].unreachable).toBe(false)
   })
 
-  it('en un examen mixto, las respuestas del cuestionario no impiden el aviso (ADR-0050)', () => {
-    const run = classRun()
-    const base = run.students[1].checks[0]
-    const down = { ...base, check_id: 'maquina', status: 'UNEVALUATED', cause: 'CONNECT_FAILED', execution: null, assertion: null }
-    const answer = (status: string) => ({ ...base, check_id: 'respuesta-' + status, status, cause: 'NONE', execution: { ...base.execution!, transport: 'inventory', host: '', address: '', user: '', command: [] } })
-    for (const status of ['PASS', 'FAIL']) {
-      run.students[1].checks = [down, answer(status)] as typeof run.students[1]['checks']
-      expect(projectionSnapshot(run, null, [], scaleOf('10'), null).students[1].unreachable, status).toBe(true)
-    }
-    // A questionnaire alone never says anything about a machine.
-    run.students[1].checks = [answer('PASS')] as typeof run.students[1]['checks']
-    expect(projectionSnapshot(run, null, [], scaleOf('10'), null).students[1].unreachable).toBe(false)
-  })
-
   it('el proceso principal solo acepta unreachable como true literal', () => {
     const one = (unreachable: unknown) => cleanSnapshot({ title: 't', max: '10', checks: [], students: [{ name: 'A', grade: '', label: '', tone: 'neutral', unreachable, cells: [] }] })?.students[0].unreachable
     expect([one(true), one('true'), one(1), one('CONNECT_FAILED'), one(undefined)]).toEqual([true, false, false, false, false])

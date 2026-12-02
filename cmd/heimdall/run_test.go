@@ -2,12 +2,17 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"heimdall/internal/engine"
+	"heimdall/internal/model"
+	"heimdall/internal/ssh"
 )
 
 // blockingReader never produces a byte: it stands for the teacher who forgot
@@ -182,9 +187,49 @@ func assertEmptyDir(t *testing.T, dir string) {
 	}
 }
 
-// The questionnaire project answers itself: no machine is contacted, so a run
-// can be checked without the lab.
-const quizProject = "../../testdata/cuestionario"
+// echoMachine is a student machine where every command prints its last
+// argument and ends with status 0, so a whole run can be checked without the
+// lab.
+type echoMachine struct{}
+
+func (echoMachine) Run(_ context.Context, argv []string, _ time.Duration) *model.ExecutionResult {
+	code := 0
+	text := argv[len(argv)-1]
+	n := int64(len(text))
+	return &model.ExecutionResult{Transport: "ssh", Command: argv, StartedAt: time.Now(), Completed: true,
+		ExitCode: &code, RemoteProcess: model.RemoteFinished, Stdout: model.Stream{Text: text, Bytes: n, BytesTotal: n}}
+}
+
+func (m echoMachine) RunSudo(ctx context.Context, argv []string, t time.Duration) (*model.ExecutionResult, *ssh.SudoRefused) {
+	return m.Run(ctx, argv, t), nil
+}
+func (echoMachine) Warnings() []model.Warning { return nil }
+func (echoMachine) Close() error              { return nil }
+
+// withEchoMachines makes every machine of the runs in this test an
+// echoMachine.
+func withEchoMachines(t *testing.T) {
+	t.Helper()
+	old := runDial
+	runDial = func(context.Context, ssh.Config) (engine.Session, *ssh.DialError) { return echoMachine{}, nil }
+	t.Cleanup(func() { runDial = old })
+}
+
+// echoProject writes a project whose single student machine needs no
+// password: one check that passes on an echoMachine.
+func echoProject(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	exam := "exam: Ficticio\nversion: 1\nhosts: [host1]\ngroups:\n  - group: G\n    checks:\n      - id: eco\n        on: host1\n        cmd: [\"echo\", \"yes\"]\n        contains: \"yes\"\n"
+	inventory := "classroom: Ficticia\nversion: 1\nstudents:\n  - id: fake\n    name: Ficticio\n    hosts:\n      host1: { ip: \"127.1.2.3\", user: \"alumno\" }\n"
+	if err := os.WriteFile(filepath.Join(dir, "examen.yaml"), []byte(exam), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "aula.yaml"), []byte(inventory), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
 
 // The native stream has one format. Any other spelling is a mistake that must
 // stop here and not end with the GUI waiting for a line that never comes.
@@ -203,15 +248,16 @@ func TestRunRejectsAnUnknownEventFormat(t *testing.T) {
 func TestZeroWeightExamStopsBeforeWritingAndMixedExamIsReadable(t *testing.T) {
 	dir := t.TempDir()
 	out := t.TempDir()
-	exam := "exam: Ficticio\nversion: 1\nhosts: []\ndefaults: {weight: 0}\ngroups:\n  - group: G\n    checks:\n      - id: zero\n        value: yes\n        contains: yes\n"
+	withEchoMachines(t)
+	exam := "exam: Ficticio\nversion: 1\nhosts: [host1]\ndefaults: {weight: 0}\ngroups:\n  - group: G\n    checks:\n      - id: zero\n        on: host1\n        cmd: [echo, yes]\n        contains: yes\n"
 	os.WriteFile(filepath.Join(dir, "examen.yaml"), []byte(exam), 0600)
-	os.WriteFile(filepath.Join(dir, "aula.yaml"), []byte("classroom: Ficticia\nversion: 1\nstudents:\n  - id: fake\n    name: Ficticio\n"), 0600)
+	os.WriteFile(filepath.Join(dir, "aula.yaml"), []byte("classroom: Ficticia\nversion: 1\nstudents:\n  - id: fake\n    name: Ficticio\n    hosts:\n      host1: { ip: \"127.1.2.3\" }\n"), 0600)
 	var stdout, stderr bytes.Buffer
 	if code := run([]string{"run", "--secrets=env", "--var=" + out, dir}, &stdout, &stderr); code != exitInvalidConfig {
 		t.Fatalf("zero exam exit %d: %s", code, stderr.String())
 	}
 	assertEmptyDir(t, out)
-	exam += "      - id: positive\n        weight: 1\n        value: yes\n        contains: yes\n"
+	exam += "      - id: positive\n        weight: 1\n        on: host1\n        cmd: [echo, yes]\n        contains: yes\n"
 	os.WriteFile(filepath.Join(dir, "examen.yaml"), []byte(exam), 0600)
 	stdout.Reset()
 	stderr.Reset()

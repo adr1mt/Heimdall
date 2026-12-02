@@ -78,16 +78,14 @@ type Check struct {
 	// description, so a projected exam does not give the answer away
 	// (ADR-0046). Nil when absent; an explicit empty label is a PLAN error.
 	Label   *string   `yaml:"label"`
-	On      string    `yaml:"on"` // logical host, empty for a value: check
+	On      string    `yaml:"on"` // logical host
 	Weight  *float64  `yaml:"weight"`
 	Timeout *Duration `yaml:"timeout"`
 
-	Cmd   []string `yaml:"cmd"`   // argument vector, never a shell string
-	Value string   `yaml:"value"` // check without a command (M-11)
+	Cmd []string `yaml:"cmd"` // argument vector, never a shell string
 
 	// Sudo runs Cmd through sudo with the host's own password on stdin
-	// (ADR-0032). Nil means "not said"; defaults only fills it in for a
-	// check that has a command.
+	// (ADR-0032). Nil means "not said" until defaults fills it in.
 	Sudo *bool `yaml:"sudo"`
 
 	// Assertions. A pointer distinguishes "absent" from "expects the empty

@@ -13,6 +13,7 @@ import (
 	"heimdall/internal/engine"
 	"heimdall/internal/model"
 	"heimdall/internal/plan"
+	"heimdall/internal/ssh"
 )
 
 func TestLargeResultBudgetPreservesGradesAndValidEvidence(t *testing.T) {
@@ -26,13 +27,14 @@ func TestLargeResultBudgetPreservesGradesAndValidEvidence(t *testing.T) {
 		s := plan.StudentPlan{ID: fmt.Sprintf("fake%d", i), Name: "Ficticio"}
 		for _, id := range p.Summary.CheckIDs {
 			expected := "end"
-			s.Checks = append(s.Checks, plan.ResolvedCheck{ID: id, Weight: 1, Value: value, Contains: &expected, Timeout: time.Second})
+			s.Checks = append(s.Checks, plan.ResolvedCheck{ID: id, Weight: 1, Host: "host1", Target: plan.Host{IP: "127.1.2.3", Port: 2201, User: "alumno"}, Cmd: []string{"cat", "grande"}, Contains: &expected, Timeout: time.Second})
 		}
 		p.Students = append(p.Students, s)
 	}
-	run := engine.Run(context.Background(), p, engine.Options{RunID: "R1", EngineVersion: "test"})
+	dial := func(context.Context, ssh.Config) (engine.Session, *ssh.DialError) { return printer{value}, nil }
+	run := engine.Run(context.Background(), p, engine.Options{RunID: "R1", EngineVersion: "test", Dial: dial})
 	// Fill both retained streams to their legal maximum. This does not alter
-	// the assertion already computed against inventory data.
+	// the assertion already computed against the machine's output.
 	for i := range run.Students {
 		for j := range run.Students[i].Checks {
 			run.Students[i].Checks[j].Execution.Stderr = run.Students[i].Checks[j].Execution.Stdout
@@ -127,3 +129,20 @@ func TestRedactionPrecedesEvidenceCutAndDoesNotMutateInput(t *testing.T) {
 		t.Fatal("redaction mutated original")
 	}
 }
+
+// printer is a machine whose every command prints the same text, at the
+// legal maximum of a retained stream.
+type printer struct{ text string }
+
+func (m printer) Run(context.Context, []string, time.Duration) *model.ExecutionResult {
+	code := 0
+	n := int64(len(m.text))
+	return &model.ExecutionResult{Transport: "ssh", Completed: true, ExitCode: &code, RemoteProcess: model.RemoteFinished,
+		Stdout: model.Stream{Text: m.text, Bytes: n, BytesTotal: n}}
+}
+
+func (m printer) RunSudo(ctx context.Context, argv []string, t time.Duration) (*model.ExecutionResult, *ssh.SudoRefused) {
+	return m.Run(ctx, argv, t), nil
+}
+func (printer) Warnings() []model.Warning { return nil }
+func (printer) Close() error              { return nil }

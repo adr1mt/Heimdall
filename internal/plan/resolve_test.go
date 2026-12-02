@@ -251,11 +251,11 @@ func TestPlanValidations(t *testing.T) {
 			want: "tiene 2 aserciones", where: "examen.yaml:13",
 		},
 		{
-			name: "value: comparando el código de salida",
+			name: "value: retirado (ADR-0051)",
 			exam: strings.Replace(validExam,
-				"        on: host1\n        cmd: [\"hostname\"]\n        contains: \"alu\"",
-				"        value: \"${student.user}\"\n        exit_code: 0", 1),
-			want: "no ejecuta ningún comando", where: "examen.yaml:8",
+				"        on: host1\n        cmd: [\"hostname\"]\n",
+				"        value: \"${student.user}\"\n", 1),
+			want: "la clave value: se ha retirado: Heimdall solo comprueba máquinas", where: "examen.yaml:10",
 		},
 		{
 			name: "cerca_de sin ancla",
@@ -318,9 +318,9 @@ func TestPlanValidations(t *testing.T) {
 			want: "solo se puede usar ip, port o user", where: "examen.yaml:8",
 		},
 		{
-			name: "comprobación sin cmd ni valor",
+			name: "comprobación sin cmd",
 			exam: strings.Replace(validExam, "        cmd: [\"hostname\"]\n", "", 1),
-			want: "no tiene ni cmd: ni value:", where: "examen.yaml:8",
+			want: "no tiene cmd:: cada comprobación ejecuta un comando en una máquina", where: "examen.yaml:8",
 		},
 	}
 
@@ -399,9 +399,9 @@ func TestEnglishPlanHashStable(t *testing.T) {
 	expected := "a<&\n"
 	other := &Plan{Exam: model.SourceRef{SHA256: "exam"}, Inventory: model.SourceRef{SHA256: "inventory"}, Summary: model.PlanSummary{TotalWeight: 1}, Students: []StudentPlan{
 		{ID: "z", Excluded: true},
-		{ID: "a", Checks: []ResolvedCheck{{ID: "c", Group: "G", Weight: 1, Timeout: time.Second, Value: "a<&\n", Contains: &expected}}},
+		{ID: "a", Checks: []ResolvedCheck{{ID: "c", Group: "G", Weight: 1, Timeout: time.Second, Cmd: []string{"a<&\n"}, Contains: &expected}}},
 	}}
-	if got := hashPlan(other); got != "1fd0a0929f89cccccf0c09f6d5be3113e812e0a9048e39591c1df45671a766a5" {
+	if got := hashPlan(other); got != "f7c6bc136c23a2167886c5a547d463b43d065ad64f1a65a8deda8f0939354b46" {
 		t.Fatalf("sorted, excluded, escaped plan hash changed: %s", got)
 	}
 }
@@ -414,7 +414,7 @@ func BenchmarkHashPlanLarge(b *testing.B) {
 	for i := 0; i < students; i++ {
 		student := StudentPlan{ID: fmt.Sprintf("fake%d", i)}
 		for j := 0; j < checks; j++ {
-			student.Checks = append(student.Checks, ResolvedCheck{ID: fmt.Sprintf("c%d", j), Group: "G", Weight: 1, Timeout: time.Second, Value: value, Contains: &expected})
+			student.Checks = append(student.Checks, ResolvedCheck{ID: fmt.Sprintf("c%d", j), Group: "G", Weight: 1, Timeout: time.Second, Cmd: []string{value}, Contains: &expected})
 		}
 		p.Students = append(p.Students, student)
 	}
@@ -460,65 +460,31 @@ func TestResultBudgetRejectsUnsupportedConfiguration(t *testing.T) {
 	if err := validateResultBudget(p); err == nil {
 		t.Fatal("oversized metadata accepted")
 	}
-	p.Students[0].Name = "Ficticio"
-	p.Students[0].Checks = []ResolvedCheck{{Value: strings.Repeat("x", 65536)}}
-	if err := validateResultBudget(p); err != nil {
-		t.Fatal("inventory evidence counted as metadata", err)
-	}
 }
 
 func TestZeroTotalWeightRejectedButDiagnosticChecksAllowed(t *testing.T) {
 	exam := `exam: Diagnóstico ficticio
 version: 1
-hosts: []
+hosts: [host1]
 defaults: {weight: 0}
 groups:
   - group: G
     checks:
       - id: zero
-        value: yes
-        contains: yes
+        on: host1
+        cmd: ["true"]
+        exit_code: 0
 `
-	inventory := "classroom: Ficticia\nversion: 1\nstudents:\n  - id: fake\n    name: Ficticio\n"
+	inventory := "classroom: Ficticia\nversion: 1\nstudents:\n  - id: fake\n    name: Ficticio\n    hosts:\n      host1: { ip: \"127.1.2.3\" }\n"
 	if _, err := Load(project(t, exam, inventory)); err == nil || !strings.Contains(err.Error(), "peso positivo") {
 		t.Fatalf("zero total: %v", err)
 	}
-	mixed := exam + "      - id: positive\n        weight: 1\n        value: yes\n        contains: yes\n"
+	mixed := exam + "      - id: positive\n        weight: 1\n        on: host1\n        cmd: [\"true\"]\n        exit_code: 0\n"
 	p, err := Load(project(t, mixed, inventory))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if p.Summary.TotalWeight != 1 || p.Students[0].Checks[0].Weight != 0 {
 		t.Fatal("diagnostic weight changed")
-	}
-}
-
-func TestResolvedInventoryValuesRespectByteLimit(t *testing.T) {
-	for _, utf := range []bool{false, true} {
-		for _, size := range []int{65535, 65536, 65537} {
-			value := strings.Repeat("x", size)
-			if utf {
-				value = strings.Repeat("é", size/2) + strings.Repeat("x", size%2)
-			}
-			exam := `exam: Ficticio
-version: 1
-hosts: []
-groups:
-  - group: G
-    checks:
-      - id: c
-        value: "${student.answer}"
-        contains: x
-`
-			inventory := fmt.Sprintf("classroom: Ficticia\nversion: 1\nstudents:\n  - id: fake\n    name: Ficticio\n    answer: %q\n", value)
-			p, err := Load(project(t, exam, inventory))
-			if size > model.MaxStreamBytes {
-				if err == nil || !strings.Contains(err.Error(), "65536 bytes") {
-					t.Fatalf("%d bytes accepted: %v", size, err)
-				}
-			} else if err != nil || len(p.Students[0].Checks[0].Value) != size {
-				t.Fatalf("valid %d bytes refused: %v", size, err)
-			}
-		}
 	}
 }

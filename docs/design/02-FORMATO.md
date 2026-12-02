@@ -23,8 +23,8 @@ Derivadas de E1 y E2 (`01-TRADUCCION-EXAMENES.md`), no de un catálogo teórico.
 | M-8 | Aserción `not_contains` | K-7: la anticomprobación debe existir y no puede aprobar por avería |
 | M-9 | Aserción `exit_code` | `ping`, `systemctl`, `dpkg-query` |
 | M-10 | Aserción `near` (ancla + N líneas + contenido) | Sustituye `grep -A N`; 3 de 16 en E2 |
-| M-11 | Comprobación **sin comando**: `value:` contra un campo del inventario | E1 entero, sin shell |
-| M-12 | **Sustitución** `${student.campo}` y `${host1.ip}` en argumentos y valores esperados | Cuestionarios y exámenes con datos por alumno |
+| M-11 | ~~Comprobación sin comando (`value:`)~~ | Retirada por ADR-0051: Heimdall solo comprueba máquinas. Un `value:` es error de PLAN |
+| M-12 | **Sustitución** `${student.campo}` y `${host1.ip}` en argumentos y valores esperados | Exámenes con datos por alumno |
 | M-13 | `timeout` por comprobación (opcional, con valor por defecto) | C-3 |
 | M-14 | Valores por defecto del examen (`defaults:`) para peso, timeout y sudo | Evita repetir 16 veces lo mismo |
 | M-15 | `sudo: true` por comprobación: el comando se ejecuta como administrador con la contraseña de la clase | Kea 3 en Ubuntu 26.04 deja `/etc/kea` solo a root; `nft list ruleset` también (ADR-0032) |
@@ -165,24 +165,12 @@ groups:
         timeout: 10s
         cmd: ["dig", "+short", "+time=3", "@127.0.0.1", "pc1.examen.local"]
         equals: "10.1.1.100"
-
-  - group: "Cuestionario"
-    checks:
-      - id: q-puerto-https
-        description: "Puerto por defecto de HTTPS"
-        value: "${student.p1}"
-        equals: "443"
-
-      - id: q-mascara-24
-        description: "Máscara /24 en decimal"
-        value: "${student.p3}"
-        equals: "255.255.255.0"
 ```
 
 En Ubuntu 26.04 con Kea 3, `/etc/kea` solo lo lee root: las dos comprobaciones
 de `kea-dhcp4.conf` llevarían `sudo: true` (§3.2).
 
-Peso total del ejemplo: 11. Idéntico para todos los alumnos, calculable sin
+Peso total del ejemplo: 9. Idéntico para todos los alumnos, calculable sin
 encender nada.
 
 ### 3.1 `label`
@@ -279,7 +267,7 @@ Notas de diseño:
 
 - `excluded: true` sustituye a `tt_skip`. El alumno aparece en el informe con
   estado `EXCLUDED`, sin nota y **sin alterar el denominador de los demás**.
-- Los campos libres (`subdominio`, `p1`, `p3`) son datos del alumno y solo se
+- Los campos libres (`subdominio`) son datos del alumno y solo se
   usan por sustitución. K-1 intacto.
 - **Ninguna contraseña literal.** Si el validador encuentra un campo
   `password:` con valor, el PLAN falla: es un error, no un aviso.
@@ -292,9 +280,11 @@ Notas de diseño:
 Todo esto es error duro, con fichero y línea, y **exit code de configuración
 inválida** (F-02, F-06, C-14):
 
-1. Clave desconocida en cualquiera de los dos ficheros.
+1. Clave desconocida en cualquiera de los dos ficheros. `value:` tiene su propio
+   mensaje: se retiró (ADR-0051).
 2. `id` de comprobación duplicado o ausente.
-3. Host lógico usado en una comprobación pero no declarado en `hosts:`.
+3. Comprobación sin `cmd:` o sin `on:`, o con un host lógico no declarado en
+   `hosts:`.
 4. Host lógico declarado en el examen sin datos para algún alumno.
 5. Referencia `${student.X}` a un campo que falta en algún alumno.
 6. Comprobación sin ninguna aserción, o con dos aserciones incompatibles.
@@ -302,8 +292,7 @@ inválida** (F-02, F-06, C-14):
    y no entra en la nota.)
 8. Contraseña literal en el inventario.
 9. Inventario sin alumnos evaluables.
-10. `sudo` que no es `true`/`false`, `sudo: true` en una comprobación sin `cmd:`,
-    o `sudo: true` en un host sin `password_ref` para algún alumno.
+10. `sudo` que no es `true`/`false`, o `sudo: true` en un host sin `password_ref` para algún alumno.
 11. `label` vacío, de más de 40 caracteres, de varias líneas, con espacios al
     principio o al final, o con una referencia `${...}`.
 

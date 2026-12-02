@@ -10,7 +10,7 @@ paquete. `test/version.sh` comprueba que no se separan.
 
 ## 2.2.0 — 02-12-2026
 
-La proyección en otro equipo avisa de los equipos apagados, dice cuántos alumnos van en cada vuelta, aguanta mejor los cortes de red y deja de repetir «Provisional» bajo cada nota. [Cambios](releases/2.2.0/NOTAS.md).
+La proyección en otro equipo avisa de los equipos apagados, dice cuántos alumnos van en cada vuelta, aguanta mejor los cortes de red y deja de repetir «Provisional» bajo cada nota. Se retiran las comprobaciones sin máquina (`value:`). [Cambios](releases/2.2.0/NOTAS.md).
 
 ## 2.1.0 — 01-12-2026
 

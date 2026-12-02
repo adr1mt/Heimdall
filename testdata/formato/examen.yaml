@@ -64,15 +64,3 @@ groups:
         timeout: 10s
         cmd: ["dig", "+short", "+time=3", "@127.0.0.1", "pc1.examen.local"]
         equals: "10.1.1.100"
-
-  - group: "Cuestionario"
-    checks:
-      - id: q-puerto-https
-        description: "Puerto por defecto de HTTPS"
-        value: "${student.p1}"
-        equals: "443"
-
-      - id: q-mascara-24
-        description: "Máscara /24 en decimal"
-        value: "${student.p3}"
-        equals: "255.255.255.0"

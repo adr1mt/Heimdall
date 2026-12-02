@@ -1,28 +1,28 @@
 {
-  "id": "demo-local-15",
-  "name": "Prueba local · 15 alumnos ficticios",
+  "id": "demo-lab-15",
+  "name": "Prueba con laboratorio · 15 alumnos ficticios",
   "columns": [
-    "p1",
-    "p2",
-    "p3",
-    "p4",
-    "p5"
+    "equipo",
+    "cuenta",
+    "invitado",
+    "sistema",
+    "fichero"
   ],
-  "password": "DEMO_LOCAL_SIN_CONEXION",
+  "password": "HEIMDALL_SECRET_TEST_12345",
   "students": [
     {
       "id": "demo01",
       "name": "Ana Demo",
       "contact": "demo01@example.invalid",
       "host": "127.1.2.3",
-      "port": "22",
-      "user": "demo",
+      "port": "2201",
+      "user": "alumno",
       "fields": {
-        "p1": "443",
-        "p2": "22",
-        "p3": "53",
-        "p4": "DHCP",
-        "p5": "127.0.0.1"
+        "equipo": "alu1",
+        "cuenta": "alumno",
+        "invitado": "invitado",
+        "sistema": "Debian",
+        "fichero": "/etc/hosts"
       }
     },
     {
@@ -30,14 +30,14 @@
       "name": "Bruno Demo",
       "contact": "demo02@example.invalid",
       "host": "127.1.2.3",
-      "port": "22",
-      "user": "demo",
+      "port": "2201",
+      "user": "alumno",
       "fields": {
-        "p1": "443",
-        "p2": "22",
-        "p3": "53",
-        "p4": "incorrecto",
-        "p5": "127.0.0.1"
+        "equipo": "alu1",
+        "cuenta": "alumno",
+        "invitado": "invitado",
+        "sistema": "Ubuntu",
+        "fichero": "/etc/hosts"
       }
     },
     {
@@ -45,14 +45,14 @@
       "name": "Carla Demo",
       "contact": "demo03@example.invalid",
       "host": "127.1.2.3",
-      "port": "22",
-      "user": "demo",
+      "port": "2201",
+      "user": "alumno",
       "fields": {
-        "p1": "443",
-        "p2": "incorrecto",
-        "p3": "incorrecto",
-        "p4": "DHCP",
-        "p5": "127.0.0.1"
+        "equipo": "alu1",
+        "cuenta": "admin",
+        "invitado": "visitante",
+        "sistema": "Debian",
+        "fichero": "/etc/hosts"
       }
     },
     {
@@ -60,14 +60,14 @@
       "name": "Diego Demo",
       "contact": "demo04@example.invalid",
       "host": "127.1.2.3",
-      "port": "22",
-      "user": "demo",
+      "port": "2299",
+      "user": "alumno",
       "fields": {
-        "p1": "incorrecto",
-        "p2": "incorrecto",
-        "p3": "53",
-        "p4": "DHCP",
-        "p5": "incorrecto"
+        "equipo": "pc-diego",
+        "cuenta": "admin",
+        "invitado": "invitado",
+        "sistema": "Debian",
+        "fichero": "/etc/hosts.bak"
       }
     },
     {
@@ -75,14 +75,14 @@
       "name": "Elena Demo",
       "contact": "demo05@example.invalid",
       "host": "127.1.2.3",
-      "port": "22",
-      "user": "demo",
+      "port": "2201",
+      "user": "alumno",
       "fields": {
-        "p1": "incorrecto",
-        "p2": "22",
-        "p3": "incorrecto",
-        "p4": "incorrecto",
-        "p5": "incorrecto"
+        "equipo": "pc-elena",
+        "cuenta": "alumno",
+        "invitado": "visitante",
+        "sistema": "Ubuntu",
+        "fichero": "/etc/hosts.bak"
       }
     },
     {
@@ -90,14 +90,14 @@
       "name": "Fabio Demo",
       "contact": "demo06@example.invalid",
       "host": "127.1.2.3",
-      "port": "22",
-      "user": "demo",
+      "port": "2201",
+      "user": "alumno",
       "fields": {
-        "p1": "incorrecto",
-        "p2": "incorrecto",
-        "p3": "incorrecto",
-        "p4": "incorrecto",
-        "p5": "incorrecto"
+        "equipo": "pc-fabio",
+        "cuenta": "admin",
+        "invitado": "visitante",
+        "sistema": "Ubuntu",
+        "fichero": "/etc/hosts.bak"
       }
     },
     {
@@ -105,14 +105,14 @@
       "name": "Gala Demo",
       "contact": "demo07@example.invalid",
       "host": "127.1.2.3",
-      "port": "22",
-      "user": "demo",
+      "port": "2201",
+      "user": "alumno",
       "fields": {
-        "p1": "443",
-        "p2": "22",
-        "p3": "53",
-        "p4": "DHCP",
-        "p5": "127.0.0.1"
+        "equipo": "alu1",
+        "cuenta": "alumno",
+        "invitado": "invitado",
+        "sistema": "Debian",
+        "fichero": "/etc/hosts"
       }
     },
     {
@@ -120,14 +120,14 @@
       "name": "Hugo Demo",
       "contact": "demo08@example.invalid",
       "host": "127.1.2.3",
-      "port": "22",
-      "user": "demo",
+      "port": "2201",
+      "user": "alumno",
       "fields": {
-        "p1": "443",
-        "p2": "22",
-        "p3": "incorrecto",
-        "p4": "DHCP",
-        "p5": "127.0.0.1"
+        "equipo": "alu1",
+        "cuenta": "alumno",
+        "invitado": "visitante",
+        "sistema": "Debian",
+        "fichero": "/etc/hosts"
       }
     },
     {
@@ -135,14 +135,14 @@
       "name": "Inés Demo",
       "contact": "demo09@example.invalid",
       "host": "127.1.2.3",
-      "port": "22",
-      "user": "demo",
+      "port": "2201",
+      "user": "alumno",
       "fields": {
-        "p1": "incorrecto",
-        "p2": "incorrecto",
-        "p3": "53",
-        "p4": "DHCP",
-        "p5": "127.0.0.1"
+        "equipo": "pc-ines",
+        "cuenta": "admin",
+        "invitado": "invitado",
+        "sistema": "Debian",
+        "fichero": "/etc/hosts"
       }
     },
     {
@@ -150,14 +150,14 @@
       "name": "Joel Demo",
       "contact": "demo10@example.invalid",
       "host": "127.1.2.3",
-      "port": "22",
-      "user": "demo",
+      "port": "2201",
+      "user": "alumno",
       "fields": {
-        "p1": "incorrecto",
-        "p2": "22",
-        "p3": "53",
-        "p4": "incorrecto",
-        "p5": "incorrecto"
+        "equipo": "pc-joel",
+        "cuenta": "alumno",
+        "invitado": "invitado",
+        "sistema": "Ubuntu",
+        "fichero": "/etc/hosts.bak"
       }
     },
     {
@@ -165,14 +165,14 @@
       "name": "Lara Demo",
       "contact": "demo11@example.invalid",
       "host": "127.1.2.3",
-      "port": "22",
-      "user": "demo",
+      "port": "2201",
+      "user": "alumno",
       "fields": {
-        "p1": "443",
-        "p2": "incorrecto",
-        "p3": "incorrecto",
-        "p4": "incorrecto",
-        "p5": "incorrecto"
+        "equipo": "alu1",
+        "cuenta": "admin",
+        "invitado": "visitante",
+        "sistema": "Ubuntu",
+        "fichero": "/etc/hosts.bak"
       }
     },
     {
@@ -180,14 +180,14 @@
       "name": "Marcos Demo",
       "contact": "demo12@example.invalid",
       "host": "127.1.2.3",
-      "port": "22",
-      "user": "demo",
+      "port": "2299",
+      "user": "alumno",
       "fields": {
-        "p1": "incorrecto",
-        "p2": "incorrecto",
-        "p3": "incorrecto",
-        "p4": "incorrecto",
-        "p5": "incorrecto"
+        "equipo": "pc-marcos",
+        "cuenta": "admin",
+        "invitado": "visitante",
+        "sistema": "Ubuntu",
+        "fichero": "/etc/hosts.bak"
       }
     },
     {
@@ -195,14 +195,14 @@
       "name": "Nora Demo",
       "contact": "demo13@example.invalid",
       "host": "127.1.2.3",
-      "port": "22",
-      "user": "demo",
+      "port": "2201",
+      "user": "alumno",
       "fields": {
-        "p1": "443",
-        "p2": "22",
-        "p3": "53",
-        "p4": "DHCP",
-        "p5": "127.0.0.1"
+        "equipo": "alu1",
+        "cuenta": "alumno",
+        "invitado": "invitado",
+        "sistema": "Debian",
+        "fichero": "/etc/hosts"
       }
     },
     {
@@ -210,14 +210,14 @@
       "name": "Óscar Demo",
       "contact": "demo14@example.invalid",
       "host": "127.1.2.3",
-      "port": "22",
-      "user": "demo",
+      "port": "2201",
+      "user": "alumno",
       "fields": {
-        "p1": "443",
-        "p2": "incorrecto",
-        "p3": "53",
-        "p4": "DHCP",
-        "p5": "127.0.0.1"
+        "equipo": "alu1",
+        "cuenta": "admin",
+        "invitado": "invitado",
+        "sistema": "Debian",
+        "fichero": "/etc/hosts"
       }
     },
     {
@@ -225,14 +225,14 @@
       "name": "Paula Demo",
       "contact": "demo15@example.invalid",
       "host": "127.1.2.3",
-      "port": "22",
-      "user": "demo",
+      "port": "2201",
+      "user": "alumno",
       "fields": {
-        "p1": "incorrecto",
-        "p2": "22",
-        "p3": "53",
-        "p4": "DHCP",
-        "p5": "incorrecto"
+        "equipo": "pc-paula",
+        "cuenta": "alumno",
+        "invitado": "invitado",
+        "sistema": "Debian",
+        "fichero": "/etc/hosts.bak"
       }
     }
   ]

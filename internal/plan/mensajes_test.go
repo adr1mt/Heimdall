@@ -25,7 +25,6 @@ groups:
         weight: 2
         timeout: 5s
         cmd: ["true"]
-        value: "x"
         contains: "x"
         not_contains: "y"
         equals: "x"
@@ -83,7 +82,6 @@ func TestMensajesDeTipoEquivocado(t *testing.T) {
 		{"weight", "weight: 2", "weight: hola"},
 		{"timeout", "timeout: 5s", "timeout: [5s]"},
 		{"cmd", `cmd: ["true"]`, "cmd: true"},
-		{"value", `value: "x"`, "value: 3"},
 		{"contains", `contains: "x"`, "contains: [x]"},
 		{"not_contains", `not_contains: "y"`, "not_contains: [y]"},
 		{"equals", `equals: "x"`, "equals: [x]"},

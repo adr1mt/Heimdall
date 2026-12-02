@@ -1,5 +1,7 @@
 # ADR-0044 · Exámenes declarativos
 
+Las comprobaciones con un valor del inventario fueron retiradas por ADR-0051.
+
 Aceptada el 22 de noviembre de 2026. Sustituye ADR-0036 y ADR-0043.
 
 Cada comprobación compara la salida de un comando en la máquina evaluada

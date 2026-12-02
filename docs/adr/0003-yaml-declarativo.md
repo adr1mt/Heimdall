@@ -1,5 +1,7 @@
 # ADR-0003 · Examen declarativo en YAML, sin lenguaje ejecutable
 
+La primitiva `valor:` (después `value:`) fue retirada por ADR-0051.
+
 - Estado: **aceptada** · 2026-09-19
 - Contexto: `KEEP-DROP-CHANGE.md` D-1, `01-TRADUCCION-EXAMENES.md`
 

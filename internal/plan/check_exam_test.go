@@ -58,17 +58,20 @@ func TestCheckExamReferencesAcrossAllInterpolatedFields(t *testing.T) {
 		`on: host1
         cmd: ["echo", "REF"]
         exit_code: 0`,
-		`value: "REF"
-        equals: "ok"`,
-		`value: ok
+		`on: host1
+        cmd: ["true"]
         contains: "REF"`,
-		`value: ok
+		`on: host1
+        cmd: ["true"]
         not_contains: "REF"`,
-		`value: ok
+		`on: host1
+        cmd: ["true"]
         equals: "REF"`,
-		`value: ok
+		`on: host1
+        cmd: ["true"]
         near: {anchor: "REF", lines: 0, contains: ok}`,
-		`value: ok
+		`on: host1
+        cmd: ["true"]
         near: {anchor: ok, lines: 0, contains: "REF"}`,
 	} {
 		for _, ref := range []struct{ text, want string }{

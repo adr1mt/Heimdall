@@ -19,8 +19,6 @@ students:
     hosts:
       host1: { ip: "192.168.1.20" }
     subdominio: "ana"
-    p1: "443"
-    p3: "255.255.255.0"
 
   - id: alumne02
     name: "Marc Oliva"
@@ -28,8 +26,6 @@ students:
     hosts:
       host1: { ip: "192.168.1.21", user: "marc" }
     subdominio: "marc"
-    p1: "8443"
-    p3: "255.255.255.0"
 
   - id: alumne03
     name: "Laia Puig"
@@ -38,5 +34,3 @@ students:
     hosts:
       host1: { ip: "192.168.1.22" }
     subdominio: "laia"
-    p1: "443"
-    p3: "255.255.255.0"

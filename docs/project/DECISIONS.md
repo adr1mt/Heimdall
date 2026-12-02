@@ -1231,3 +1231,7 @@ A petición del profesor, la proyección remota deja de repetir «Provisional» 
 ## T249 · Equipo no disponible en exámenes mixtos (2026-12-02)
 
 ADR-0050: para el aviso solo cuentan las comprobaciones que necesitan la máquina; las respuestas de cuestionario (`transport: inventory`) no lo impiden. Lo destapó la prueba de la 2.2.0 instalada con 15 alumnos ficticios. Sustituye el punto 2 de ADR-0048.
+
+## T250 · Heimdall solo comprueba máquinas (2026-12-02)
+
+ADR-0051: se retiran las comprobaciones sin comando (`value:`, M-11). Un examen que las use es error de PLAN con fichero, línea y un mensaje que dice que se retiraron. La huella del PLAN de los exámenes con comandos no cambia. «Equipo no disponible» vuelve a la regla de ADR-0048. Adrià eligió (2 de diciembre): error claro, entra en la 2.2.0 y la demo de 15 alumnos se rehace contra el laboratorio. Sustituye ADR-0050.

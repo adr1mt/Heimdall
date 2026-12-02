@@ -22,14 +22,11 @@ groups:
         sudo: false
         cmd: ["hostname"]
         contains: "alu"
-      - id: p3
-        value: "${student.user}"
-        equals: "ana"
 `
 
-// TestSudoIsInheritedOnlyByCommands: por_defecto.sudo reaches the checks with
-// a command, a check can say no, and a value: check runs nothing.
-func TestSudoIsInheritedOnlyByCommands(t *testing.T) {
+// TestSudoIsInheritedUnlessTheCheckSaysNo: defaults.sudo reaches every check
+// and a check can say no.
+func TestSudoIsInheritedUnlessTheCheckSaysNo(t *testing.T) {
 	inv := strings.Replace(validInventory, `user: "marc"`, `user: "ana"`, 1)
 	p, err := Load(project(t, sudoExam, inv))
 	if err != nil {
@@ -39,8 +36,8 @@ func TestSudoIsInheritedOnlyByCommands(t *testing.T) {
 	for _, c := range p.Students[0].Checks {
 		got[c.ID] = c.Sudo
 	}
-	if !got["p1"] || got["p2"] || got["p3"] {
-		t.Fatalf("sudo resuelto %v; se esperaba p1 sí, p2 no, p3 no", got)
+	if !got["p1"] || got["p2"] {
+		t.Fatalf("sudo resuelto %v; se esperaba p1 sí, p2 no", got)
 	}
 }
 
@@ -86,12 +83,6 @@ func TestSudoPlanErrors(t *testing.T) {
 			exam:      strings.Replace(validExam, `cmd: ["hostname"]`, "sudo: \"si\"\n        cmd: [\"hostname\"]", 1),
 			inventory: validInventory,
 			want:      `examen.yaml:11: la clave "sudo" debe ser sí o no (true o false)`,
-		},
-		{
-			name:      "sudo en una comprobación sin comando",
-			exam:      strings.Replace(sudoExam, `value: "${student.user}"`, "value: \"${student.user}\"\n        sudo: true", 1),
-			inventory: validInventory,
-			want:      `la comprobación "p3" pide sudo, pero no ejecuta ningún comando`,
 		},
 		{
 			name:      "host sin contraseña",

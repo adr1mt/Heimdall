@@ -38,15 +38,10 @@ export interface Check {
   description: string
   /** Short name the projection shows instead of the description (ADR-0046). */
   label?: string
-  /** Logical host the command runs on. Empty for a `value:` check. */
+  /** Logical host the command runs on. */
   on: string
   /** The command, as a vector of arguments. There is no shell, ever. */
   cmd: string[]
-  /**
-   * A check with no command: the expected value is compared against a field
-   * of the inventory, e.g. `${student.p1}` (M-11). Empty when there is a cmd.
-   */
-  value: string
   assertion: Assertion
   /** Empty means the exam's default. */
   weight: string
@@ -84,7 +79,6 @@ export function emptyCheck(host: string): Check {
     description: '',
     on: host,
     cmd: [],
-    value: '',
     assertion: { kind: 'contains', value: '' },
     weight: '',
     timeout: ''
@@ -121,13 +115,19 @@ function readCheck(value: unknown): Check {
     ...(raw.label !== undefined ? { label: text(raw.label) } : {}),
     on: text(raw.on),
     cmd: Array.isArray(raw.cmd) ? raw.cmd.map(text) : [],
-    value: text(raw.value),
     assertion: readAssertion(raw),
     weight: text(raw.weight),
     timeout: text(raw.timeout),
     ...(typeof raw.sudo === 'boolean' ? { sudo: raw.sudo } : {})
   }
 }
+
+/**
+ * Checks without a machine (`value:`) were retired (ADR-0051). An old exam
+ * that still has one gets the reason and the way out, not "unknown key".
+ */
+export const RETIRED_VALUE =
+  'la clave value: se ha retirado: Heimdall solo comprueba máquinas. Cada comprobación ejecuta un comando (cmd:) en una máquina (on:); un dato del alumno puede ir dentro del comando o del valor esperado con ${student.campo}.'
 
 /** Reject anything the form cannot represent without discarding input. */
 function formatProblem(doc: unknown): string | null {
@@ -157,12 +157,12 @@ function formatProblem(doc: unknown): string | null {
       const group=object(value,path,['group','checks']);field(group,'group',path,'string')
       for(const [j,value] of array(group.checks,`${path}.checks`).entries()) {
         const at=`${path}.checks[${j+1}]`
-        const c=object(value,at,['id','description','label','on','cmd','value','weight','timeout','sudo',...ASSERTIONS])
-        for(const key of ['id','description','label','on','value','timeout','contains','equals','not_contains']) field(c,key,at,'string')
+        if(value && typeof value==='object' && 'value' in value) throw new Error(`${at}: ${RETIRED_VALUE}`)
+        const c=object(value,at,['id','description','label','on','cmd','weight','timeout','sudo',...ASSERTIONS])
+        for(const key of ['id','description','label','on','timeout','contains','equals','not_contains']) field(c,key,at,'string')
         field(c,'weight',at,'number');field(c,'exit_code',at,'integer');field(c,'sudo',at,'boolean')
         for(const arg of array(c.cmd,`${at}.cmd`)) if(typeof arg!=='string') throw new Error(`${at}.cmd: cada argumento debe ser texto.`)
         if(ASSERTIONS.filter(key=>c[key]!==undefined).length!==1) throw new Error(`${at}: debe tener exactamente una aserción.`)
-        if(c.cmd!==undefined && c.value!==undefined) throw new Error(`${at}: cmd y value no pueden aparecer juntos.`)
         if(c.near!==undefined) {
           const near=object(c.near,`${at}.near`,['anchor','lines','contains'])
           field(near,'anchor',`${at}.near`,'string');field(near,'contains',`${at}.near`,'string');field(near,'lines',`${at}.near`,'integer')
@@ -234,19 +234,12 @@ function count(value: string): number | string {
 function writeCheck(check: Check): Record<string, unknown> {
   const out: Record<string, unknown> = { id: check.id, description: check.description }
   if (check.label !== undefined) out.label = check.label
-  if (check.cmd.length > 0) {
-    if (check.on) out.on = check.on
-    if (check.weight.trim()) out.weight = weight(check.weight)
-    if (check.timeout.trim()) out.timeout = check.timeout.trim()
-    if (check.sudo !== undefined) out.sudo = check.sudo
-    out.cmd = check.cmd
-  } else {
-    if (check.weight.trim()) out.weight = weight(check.weight)
-    out.value = check.value
-    // Invalid without a command, and the engine says so: kept, never dropped.
-    if (check.sudo !== undefined) out.sudo = check.sudo
-  }
-  if (check.timeout.trim()) out.timeout=check.timeout.trim()
+  if (check.on) out.on = check.on
+  if (check.weight.trim()) out.weight = weight(check.weight)
+  if (check.timeout.trim()) out.timeout = check.timeout.trim()
+  if (check.sudo !== undefined) out.sudo = check.sudo
+  // An empty command is invalid, and the engine says so: kept, never dropped.
+  out.cmd = check.cmd
   const { kind, value, anchor, lines } = check.assertion
   if (kind === 'near') {
     out.near = { anchor: anchor ?? '', lines: count(lines ?? ''), contains: value }
@@ -318,14 +311,10 @@ export function checkProblem(check: Check, exam: Exam, others: Check[]): string 
     return `Ya hay una comprobación que se llama «${check.id.trim()}».`
   }
   if (!check.description.trim()) return 'La comprobación necesita una descripción.'
-  if (check.cmd.length === 0 && !check.value.trim()) {
-    return 'Pon un comando, o un valor del alumno que comparar.'
-  }
-  if (check.cmd.length > 0) {
-    if (!check.on.trim()) return 'Di en qué máquina se ejecuta.'
-    if (!exam.hosts.includes(check.on.trim())) {
-      return `El examen no declara la máquina «${check.on.trim()}».`
-    }
+  if (check.cmd.length === 0) return 'Pon el comando que se ejecuta en la máquina.'
+  if (!check.on.trim()) return 'Di en qué máquina se ejecuta.'
+  if (!exam.hosts.includes(check.on.trim())) {
+    return `El examen no declara la máquina «${check.on.trim()}».`
   }
   const { kind, value, anchor, lines } = check.assertion
   if (kind === 'exit_code') {

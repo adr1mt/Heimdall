@@ -88,12 +88,11 @@ type ResolvedCheck struct {
 	Weight      float64
 	Timeout     time.Duration
 
-	Host   string // logical host, empty for a check without a command
-	Target Host   // where to connect, empty for a check without a command
+	Host   string // logical host
+	Target Host   // where to connect
 
-	Cmd   []string
-	Value string
-	Sudo  bool // run Cmd through sudo with the host's password (ADR-0032)
+	Cmd  []string
+	Sudo bool // run Cmd through sudo with the host's password (ADR-0032)
 
 	Contains    *string
 	NotContains *string
@@ -246,42 +245,21 @@ func validateExam(exam *Exam, errs *[]error) []Check {
 					"peso negativo o no finito (%v) en %q: debe ser finito y no negativo", *check.Weight, check.ID))
 			}
 
-			// 3. logical host used but not declared. A check without a
-			// command runs nowhere and needs no host.
-			hasCmd := len(check.Cmd) > 0
+			// 3. every check runs a command on a declared machine: Heimdall
+			// only checks machines (ADR-0051).
 			checks = append(checks, check)
 			switch {
-			case hasCmd && check.Value != "":
+			case len(check.Cmd) == 0:
 				*errs = append(*errs, errf(check.Line,
-					"la comprobación %q tiene cmd: y value:, y solo puede tener uno", check.ID))
-			case hasCmd && check.On == "":
+					"la comprobación %q no tiene cmd:: cada comprobación ejecuta un comando en una máquina",
+					check.ID))
+			case check.On == "":
 				*errs = append(*errs, errf(check.Line,
 					"la comprobación %q no dice en qué host se ejecuta", check.ID))
-			case hasCmd && !declared[check.On]:
+			case !declared[check.On]:
 				*errs = append(*errs, errf(check.Line,
 					"la comprobación %q usa el host %q, que no está declarado en hosts:",
 					check.ID, check.On))
-			case !hasCmd && check.Value == "":
-				*errs = append(*errs, errf(check.Line,
-					"la comprobación %q no tiene ni cmd: ni value:", check.ID))
-			case !hasCmd && check.On != "":
-				*errs = append(*errs, errf(check.Line,
-					"la comprobación %q no tiene cmd:, así que no puede decir en qué host se ejecuta",
-					check.ID))
-			}
-
-			// A check without a command has no process, so there is no
-			// exit status to compare. Caught here, in the PLAN, and not at
-			// run time: an exam that cannot be evaluated must not reach any
-			// machine.
-			if !hasCmd && check.Sudo != nil && *check.Sudo {
-				*errs = append(*errs, errf(check.Line,
-					"la comprobación %q pide sudo, pero no ejecuta ningún comando", check.ID))
-			}
-			if !hasCmd && check.ExitCode != nil {
-				*errs = append(*errs, errf(check.Line,
-					"la comprobación %q compara el código de salida, pero no ejecuta ningún comando",
-					check.ID))
 			}
 
 			// near needs its three parts: an anchor to look for, a
@@ -538,12 +516,6 @@ func resolveCheck(check Check, sc scope, exam *Exam) (ResolvedCheck, error) {
 	}
 
 	var err error
-	if out.Value, err = substitute(check.Value, sc); err != nil {
-		return ResolvedCheck{}, err
-	}
-	if len(out.Value) > model.MaxStreamBytes {
-		return ResolvedCheck{}, fmt.Errorf("el valor resuelto de %q supera el límite de %d bytes", check.ID, model.MaxStreamBytes)
-	}
 	if out.Contains, err = substitutePtr(check.Contains, sc); err != nil {
 		return ResolvedCheck{}, err
 	}
@@ -630,18 +602,20 @@ func sourceRef(path string, version int) (model.SourceRef, error) {
 // reference, and never a secret value.
 func hashPlan(p *Plan) string {
 	type hashedCheck struct {
-		ID       string   `json:"id"`
-		Group    string   `json:"group"`
-		Weight   float64  `json:"weight"`
-		Timeout  string   `json:"timeout"`
-		Host     string   `json:"host"`
-		Address  string   `json:"address"`
-		User     string   `json:"user"`
-		Cmd      []string `json:"cmd"`
-		Sudo     bool     `json:"sudo,omitempty"` // omitted when false: older plans keep their hash
-		Value    string   `json:"value"`
-		Assert   string   `json:"assert"`
-		Expected string   `json:"expected"`
+		ID      string   `json:"id"`
+		Group   string   `json:"group"`
+		Weight  float64  `json:"weight"`
+		Timeout string   `json:"timeout"`
+		Host    string   `json:"host"`
+		Address string   `json:"address"`
+		User    string   `json:"user"`
+		Cmd     []string `json:"cmd"`
+		Sudo    bool     `json:"sudo,omitempty"` // omitted when false: older plans keep their hash
+		// Value is always empty since value: was retired (ADR-0051). It stays
+		// in the hash so a session started before keeps its records together.
+		Value    string `json:"value"`
+		Assert   string `json:"assert"`
+		Expected string `json:"expected"`
 	}
 	header := struct {
 		Exam      string  `json:"exam"`
@@ -707,7 +681,7 @@ func hashPlan(p *Plan) string {
 				Host:    c.Host,
 				Address: fmt.Sprintf("%s:%d", c.Target.IP, c.Target.Port),
 				User:    c.Target.User,
-				Cmd:     c.Cmd, Sudo: c.Sudo, Value: c.Value,
+				Cmd:     c.Cmd, Sudo: c.Sudo,
 				Assert: kind, Expected: expected,
 			}) {
 				return ""
@@ -737,22 +711,14 @@ func assertionOf(c ResolvedCheck) (string, string) {
 	}
 }
 
-// Budget the configuration copied into results, excluding inventory responses
-// (runtime evidence). This reserve includes JSON escaping and repeated fields.
+// Budget the configuration copied into results. This reserve includes JSON
+// escaping and repeated fields.
 func validateResultBudget(p *Plan) error {
 	cells := len(p.Students) * p.Summary.CheckCount
 	if cells > model.MaxResultCells {
 		return fmt.Errorf("el examen y el aula superan el límite de %d comprobaciones por corrección; divide el aula o el examen antes de corregir", model.MaxResultCells)
 	}
-	projected := *p
-	projected.Students = append([]StudentPlan(nil), p.Students...)
-	for i := range projected.Students {
-		projected.Students[i].Checks = append([]ResolvedCheck(nil), p.Students[i].Checks...)
-		for j := range projected.Students[i].Checks {
-			projected.Students[i].Checks[j].Value = ""
-		}
-	}
-	data, err := json.Marshal(projected)
+	data, err := json.Marshal(p)
 	if err != nil {
 		return err
 	}

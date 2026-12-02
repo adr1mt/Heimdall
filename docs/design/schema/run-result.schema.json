@@ -389,7 +389,7 @@
         },
         "transport": {
           "type": "string",
-          "description": "ssh, o inventory si el valor salió de aula.yaml."
+          "description": "ssh. Los artefactos anteriores a ADR-0051 pueden traer inventory: el valor salió de aula.yaml."
         },
         "command": {
           "type": "array",

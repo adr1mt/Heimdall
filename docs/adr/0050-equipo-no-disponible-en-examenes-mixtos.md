@@ -1,5 +1,7 @@
 # ADR-0050 · «Equipo no disponible» en exámenes con cuestionario
 
+Sustituida por ADR-0051.
+
 Aceptada el 2 de diciembre de 2026. Sustituye el punto 2 de ADR-0048; el
 resto de ADR-0048 sigue vigente.
 
