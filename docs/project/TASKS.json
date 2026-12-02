@@ -5762,6 +5762,68 @@
       ],
       "tests": [],
       "notes": "Separada de T070 el 2026-12-02. Bloqueada hasta que Adria diga que examenes quedan. Material real de aula: no se inventa."
+    },
+    {
+      "id": "T244",
+      "title": "Proyectar «equipo no disponible» en lugar de una columna de interrogantes",
+      "phase": 9,
+      "status": "READY",
+      "priority": "P1",
+      "depends_on": ["T240"],
+      "goal": "Que un alumno con la máquina apagada o inalcanzable se vea con un solo aviso bajo su nombre, no con toda su columna en naranja.",
+      "scope": [
+        "Decidir si basta un indicador por alumno (sin causa técnica ni texto del sistema) y ampliar la lista blanca de ADR-0045 con un ADR nuevo.",
+        "Mostrar el aviso bajo el nombre y atenuar sus celdas sin ocultar que siguen sin evaluar.",
+        "La GUI de escritorio no cambia."
+      ],
+      "acceptance": [
+        "Con datos ficticios, un alumno sin conexión SSH aparece con un único aviso «Equipo no disponible» bajo su nombre.",
+        "Un alumno con alguna comprobación sin evaluar pero con conexión sigue mostrando sus «?» uno a uno.",
+        "Los datos que salen del portátil siguen sin incluir usuario, comando, salida ni causa técnica: el test de lista blanca lo comprueba."
+      ],
+      "out_of_scope": ["Motor, cálculo de notas, nombres anónimos (descartado por Adrià el 2026-12-02)."],
+      "tests": ["gui/tests/projection-page.test.ts", "Test de lista blanca de la proyección", "Chromium con datos ficticios a 1920×1080", "npm test, typecheck"],
+      "notes": "Sale de la auditoría UX/UI del 2026-12-01. Toca el contrato de datos proyectados: tarea sola, commit propio."
+    },
+    {
+      "id": "T245",
+      "title": "Proyección: progreso de la vuelta y corte de conexión legible",
+      "phase": 9,
+      "status": "READY",
+      "priority": "P2",
+      "depends_on": ["T240"],
+      "goal": "Que la clase sepa cuánto falta de la vuelta en curso y pueda seguir leyendo la matriz si se corta la conexión.",
+      "scope": [
+        "Durante la vuelta, mostrar en el hueco del reloj cuántos alumnos van corregidos de cuántos.",
+        "Al perder la conexión, atenuar muy poco la matriz, enseñar la hora de los últimos datos y congelar la cuenta atrás."
+      ],
+      "acceptance": [
+        "Con 15 alumnos ficticios y 8 terminados, la cabecera muestra «8 de 15» mientras corrige.",
+        "Sin conexión, la matriz conserva un contraste legible y la cabecera dice a qué hora llegaron los últimos datos.",
+        "Sin conexión, la cuenta atrás no sigue bajando; al volver, se retoma con el dato nuevo."
+      ],
+      "out_of_scope": ["Motor, cálculo de notas, nombres anónimos (descartado por Adrià el 2026-12-02)."],
+      "tests": ["gui/tests/projection-page.test.ts", "Chromium con datos ficticios a 1920×1080", "npm test, typecheck"],
+      "notes": "Sale de la auditoría UX/UI del 2026-12-01. Si el progreso exige un dato nuevo en lo proyectado, sale de esta tarea y va sola."
+    },
+    {
+      "id": "T246",
+      "title": "Comprobar la proyección en la pizarra digital desde la última fila",
+      "phase": 9,
+      "status": "READY",
+      "priority": "P2",
+      "depends_on": ["T241"],
+      "goal": "Saber si los fondos suaves de los resultados se distinguen en la pizarra digital del aula.",
+      "scope": [
+        "Proyectar una corrección real en la pizarra y mirarla desde la última fila.",
+        "Si no se distinguen, abrir una tarea para colores más intensos solo en la proyección."
+      ],
+      "acceptance": [
+        "Desde la última fila se distinguen correcto, incorrecto y sin evaluar, el reloj y las notas; o hay tarea nueva con lo que falla."
+      ],
+      "out_of_scope": ["Cambiar el aspecto antes de la prueba."],
+      "tests": ["Prueba en el aula con la pizarra digital"],
+      "notes": "La ejecuta Adrià. La auditoría del 2026-12-01, tras ver una foto de la pizarra, pedía colores intensos; T240 eligió fondos suaves después."
     }
   ]
 }

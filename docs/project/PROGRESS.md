@@ -15,8 +15,7 @@
 El editor permite renombrar las que coinciden con claves del aula antes de corregir.
 [Formato y decisión](../adr/0042-yaml-en-ingles.md). Compilado, pendiente de instalación.
 **T235:** zoom y ayuda desde el editor. [Evidencia](../reviews/evidence/T235/RESULTADOS.md). [Auditoría AutoCheck](../research/AUTOCHECK-2026-11-05.md).
-**T227 terminado:** controles de aula simplificados, ocultación compartida y
-preparación de otro examen con histórico conservado; pendiente de instalación.
+**T227 terminado:** controles de aula simplificados, ocultación compartida y preparación de otro examen con histórico conservado; pendiente de instalación.
 
 **T226 instalado y abierto desde el menú de Zorin:** T225 con motor embebido.
 Rutas y clase conservadas. Demo local sin SSH: 15 alumnos ficticios, 75 comprobaciones correctas. [Evidencia](../reviews/evidence/T226/RESULTADOS.md).
@@ -55,6 +54,7 @@ por alumno, sin afectar notas por SSH. Exportación CSV/Moodle conservada.
 
 ## Siguiente trabajo
 
+T244 (alumno con equipo apagado en la proyección) READY; T245 y T246 (prueba en la pizarra, la hace Adrià) READY, de la auditoría UX del 1 de diciembre. Nombres anónimos descartados.
 T231 y T234 READY; T023 y T186 siguen READY. T243 espera la lista de exámenes que faltan.
 T223/T224/T225 instalados (T226); T227, T229 y T235 compilados, pendientes de instalación.
 2.1.0 publicada el 1 de diciembre (proyección remota, `label`, `informe.html`); CI y Release validation en verde.
